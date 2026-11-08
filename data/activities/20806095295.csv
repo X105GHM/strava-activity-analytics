@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20806095295,Nachmittagsrunde,Ride,2026-10-31T13:51:17Z,2026-10-31T14:51:17Z,43480.1,5884,6631,356.0,7.39,15.06,122.2,165.0,151.9,901.8,904.0,True,5892

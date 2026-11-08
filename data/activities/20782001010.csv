@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20782001010,Technik,Swim,2026-10-29T17:23:30Z,2026-10-29T18:23:30Z,1750.0,1983,3087,0,0.883,5.0,110.5,135.0,,,283.0,False,314

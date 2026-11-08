@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20661842262,3x10' Schwelle,Ride,2026-10-20T13:06:43Z,2026-10-20T15:06:43Z,47022.2,5697,6314,453.0,8.254,15.92,138.2,170.0,193.3,1108.7,1109.0,True,5713

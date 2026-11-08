@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20711562377,Vormittagsrunde,Ride,2026-10-24T09:14:58Z,2026-10-24T11:14:58Z,56870.9,7667,7964,423.0,7.418,16.68,127.3,162.0,173.0,1340.8,1341.0,True,7672

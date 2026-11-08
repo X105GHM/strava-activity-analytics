@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20703475774,Abendschwimmen,Swim,2026-10-23T16:11:56Z,2026-10-23T18:11:56Z,2500.0,2777,4706,0,0.9,5.0,110.7,141.0,,,404.0,False,337

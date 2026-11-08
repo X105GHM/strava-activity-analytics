@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20619925942,Vormittagsrunde mit Noah,Ride,2026-10-17T08:42:54Z,2026-10-17T10:42:54Z,55756.6,7580,9492,729.1,7.356,19.1,127.5,151.0,175.9,1334.4,1335.0,True,7518

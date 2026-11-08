@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20726601737,Schönes Wetter genießen,Run,2026-10-25T13:56:38Z,2026-10-25T14:56:38Z,3001.5,1048,1053,15.4,2.864,4.08,120.8,130.0,174.2,182.5,153.0,True,1054

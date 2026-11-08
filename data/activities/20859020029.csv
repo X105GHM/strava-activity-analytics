@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20859020029,Lauf am Nachmittag,Run,2026-11-04T16:35:55Z,2026-11-04T17:35:55Z,4427.6,1616,1618,6.8,2.74,3.621,123.1,131.0,165.7,267.8,223.0,True,1618

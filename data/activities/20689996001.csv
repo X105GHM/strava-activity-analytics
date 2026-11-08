@@ -1,0 +1,2 @@
+﻿id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,elapsed_time_s,total_elevation_gain_m,average_speed_m_s,max_speed_m_s,average_heartrate,max_heartrate,average_watts,kilojoules,calories,has_gps_gpx,gps_points
+20689996001,2x20' Sweet Spot,Ride,2026-10-22T14:43:44Z,2026-10-22T16:43:44Z,46581.9,5494,5678,353.0,8.479,16.24,138.6,164.0,205.1,1135.3,1135.0,True,5499

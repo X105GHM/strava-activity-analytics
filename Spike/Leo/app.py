@@ -1,2 +1,1 @@
-x = "ich lerne aktuell laufen"
-print(x)
+print ("hilfe")

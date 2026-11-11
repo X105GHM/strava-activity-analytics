@@ -16,7 +16,7 @@ pip install -r requirements.txt
 Im Hauptverzeichnis des Repositorys:
 
 ```bash
-streamlit run src/frontend/app.py
+python -m streamlit run src/frontend/app.py
 ```
 
 Danach öffnet sich die App unter `http://localhost:8501`.

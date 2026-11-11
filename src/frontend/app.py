@@ -16,14 +16,7 @@ csv_file = "data/activities/1_Testdatei_20661842262.csv"
 df = pd.read_csv(csv_file)
 
 st.title("Strava Activity Analytics")
-if "show_overview" not in st.session_state:
-    st.session_state.show_overview = False
-
-agree = st.checkbox("Overview anzeigen")
-button = st.button("Click here!")
-
-if (agree and button):
-    st.session_state.show_overview = True
+st.session_state.show_overview = True
 
 # Vorläufige Beispieldaten zum Testen der Frontend-Anzeige.
 # Später ersetzt du dieses Wörterbuch durch die Antwort des Backends.
@@ -34,6 +27,7 @@ if st.session_state.show_overview:
         "Wähle individuell deinen Overview",
         #Liste erleichtert die instandhaltung des Codes mein String hätte die instandhaltung erhöht
         list(overview_labels.keys()),
+        default=list(overview_labels.keys()), #macht das ganze individuell, aber auch gleichzeitig standardtisiert angezeigt
     )
     show_overview(choice,overview_data)
 

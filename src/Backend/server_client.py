@@ -6,7 +6,7 @@
 #   Datei:                 server_client.py
 # =====================================================
 
-
+#Code mithilfe von ChatGPT erstellt
 
 """
 Das Modul liefert API-Antworten als Dictionaries bzw. Listen zurueck.
@@ -17,6 +17,7 @@ aktivitaeten_lader.py.
 import json
 from pathlib import Path
 from typing import Any
+import importlib.util
 
 import httpx
 
@@ -63,40 +64,34 @@ class APINotReadyError(APIError):
 # KONFIGURATION UND API-HILFSFUNKTIONEN
 # ============================================================
 
+
 def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Liest base_url und api_key aus config/api-test.json.
+    """Liest URL und persönlichen API-Token aus Secrets/secrets.py."""
 
-    Ohne config_path wird vom Ordner dieser Datei aus in den Elternordnern
-    nach dem config-Ordner gesucht.
-    """
-    if config_path is not None:
-        path = Path(config_path).expanduser().resolve()
-        if not path.is_file():
-            raise FileNotFoundError(f"Konfigurationsdatei nicht gefunden: {path}")
-        with path.open("r", encoding="utf-8") as file:
-            config = json.load(file)
-    else:
-        config = None
-        for folder in (Path(__file__).resolve().parent, *Path(__file__).resolve().parents):
-            candidate = folder / "config" / "api-test.json"
-            if candidate.is_file():
-                with candidate.open("r", encoding="utf-8") as file:
-                    config = json.load(file)
-                break
-        if config is None:
-            raise FileNotFoundError("config/api-test.json wurde nicht gefunden.")
+    secrets_path = Path(
+        r"C:\Users\User\Documents\Studium\3. Semester\Programmieren_3\Strava_Projekt\strava-activity-analytics\Secrets\secrets.py"
+    )
 
-    if not isinstance(config, dict):
-        raise ValueError("Die API-Konfiguration muss ein JSON-Objekt sein.")
+    if not secrets_path.is_file():
+        raise FileNotFoundError(
+            f"Secrets-Datei nicht gefunden: {secrets_path}"
+        )
 
-    base_url = config.get("base_url")
-    api_key = config.get("api_key")
-    if not isinstance(base_url, str) or not base_url.strip():
-        raise ValueError("In config/api-test.json fehlt 'base_url'.")
-    if not isinstance(api_key, str) or not api_key.strip():
-        raise ValueError("In config/api-test.json fehlt 'api_key'.")
+    spec = importlib.util.spec_from_file_location(
+        "api_secrets", secrets_path
+    )
 
-    return {"base_url": base_url.rstrip("/"), "api_key": api_key}
+    if spec is None or spec.loader is None:
+        raise ImportError("Secrets-Datei konnte nicht geladen werden.")
+
+    secrets = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(secrets)
+
+    return {
+        "base_url": secrets.API_BASE_URL,
+        "api_key": secrets.API_TOKEN
+    }
+
 
 
 def _request_json(

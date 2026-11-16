@@ -68,8 +68,10 @@ class APINotReadyError(APIError):
 def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     """Liest URL und persönlichen API-Token aus Secrets/secrets.py."""
 
-    secrets_path = Path(
-        r"C:\Users\User\Documents\Studium\3. Semester\Programmieren_3\Strava_Projekt\strava-activity-analytics\Secrets\secrets.py"
+    secrets_path = (
+        Path(config_path).expanduser().resolve()
+        if config_path is not None
+        else Path(__file__).resolve().parents[2] / "Secrets" / "secrets.py"
     )
 
     if not secrets_path.is_file():

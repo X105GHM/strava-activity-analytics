@@ -8,7 +8,7 @@ from typing import Any, Callable
 import pandas as pd
 import streamlit as st
 
-from src.Backend.aktivitaeten_lader import (
+from src.Backend.aktivitaeten_service import (
     lade_aktivitaeten,
     lade_aktivitaet_mit_messpunkten,
 )

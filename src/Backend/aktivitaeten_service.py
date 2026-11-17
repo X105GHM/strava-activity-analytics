@@ -1,16 +1,17 @@
 # =====================================================
 #   Autor:                 Moritz
 #   Erstellungsdatum:      16.11.2026
-#   Zuletzt bearbeitet:    16.11.2026
+#   Zuletzt bearbeitet:    17.11.2026
 #   Beschreibung:          Wandelt rohe Strava-API-Daten in Objekte aus datenmodell.py um
-#   Datei:                 aktivitaeten_lader.py
+#   Datei:                 aktivitaeten_service.py
 # =====================================================
 
-
-
 """
-Die Aktivitaetsliste wird ohne Streams geladen. Messpunkte werden erst dann
-abgerufen, wenn das Frontend sie fuer eine ausgewaehlte Aktivitaet benoetigt.
+Lädt Aktivitäten über server_client.py und wandelt die API-Antworten in
+Objekte aus datenmodell.py um. Details und Streams werden bei Bedarf
+nachgeladen; aus den Streams entstehen die Messpunkte einer Aktivität.
+
+KI-Hinweis: Dieser Code wurde mit Unterstützung von ChatGPT überarbeitet.
 """
 
 from __future__ import annotations
@@ -60,10 +61,15 @@ _LAND_SPORTS = {
 
 def _sport_key(value: Any) -> str:
     """Vereinheitlicht Sportarten-Schreibweisen fuer den Klassenvergleich."""
-    return "".join(character for character in str(value or "").lower() if character.isalnum())
+    return "".join(
+        character
+        for character in str(value or "").lower()
+        if character.isalnum()
+    )
 
 
 def _optional_float(value: Any, field_name: str) -> float | None:
+    """Wandelt vorhandene Zahlenwerte um; fehlende Werte bleiben None."""
     if value is None:
         return None
     try:
@@ -107,7 +113,9 @@ def _parse_datetime(value: Any, field_name: str = "start_date") -> datetime:
         # Python erwartet fuer UTC-Offsets +00:00 statt des ISO-Suffixes Z.
         return datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     except ValueError as error:
-        raise DataMappingError(f"Feld '{field_name}' enthaelt ein ungueltiges Datum: {value!r}") from error
+        raise DataMappingError(
+            f"Feld '{field_name}' enthaelt ein ungueltiges Datum: {value!r}"
+        ) from error
 
 
 def _get_athlete_id(data: dict[str, Any], fallback: int) -> int:
@@ -271,7 +279,11 @@ def _extract_stream_arrays(streams: dict[str, Any] | list[Any]) -> dict[str, lis
         if not isinstance(entries, dict):
             raise DataMappingError("Stream-Antwort enthaelt kein Dictionary mit Streamtypen.")
         for name, content in entries.items():
-            values = content.get("data", content.get("values")) if isinstance(content, dict) else content
+            values = (
+                content.get("data", content.get("values"))
+                if isinstance(content, dict)
+                else content
+            )
             if isinstance(values, list):
                 result[str(name)] = values
         return result
@@ -298,6 +310,7 @@ def _build_measurement_points(
     aktivitaet: Aktivitaet,
     streams: dict[str, list[Any]],
 ) -> list[Messpunkt]:
+    """Ordnet Streamwerte zeitlich zu und erstellt zur Sportart passende Messpunkte."""
     times = streams.get("time")
     if not times:
         if streams:
@@ -325,7 +338,11 @@ def _build_measurement_points(
         )
         # speed_m_s ist die Geschwindigkeit aus zwei aufeinanderfolgenden
         # Distanz-/Zeitpunkten. velocity_smooth_m_s bleibt der eigene Strava-Stream.
-        if previous_distance is not None and previous_elapsed is not None and elapsed_value > previous_elapsed:
+        if (
+            previous_distance is not None
+            and previous_elapsed is not None
+            and elapsed_value > previous_elapsed
+        ):
             speed = max(0.0, (distance - previous_distance) / (elapsed_value - previous_elapsed))
         else:
             # Fuer den allerersten Punkt gibt es noch kein Intervall; dort

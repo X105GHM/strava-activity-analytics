@@ -11,7 +11,7 @@
 """
 Das Modul liefert API-Antworten als Dictionaries bzw. Listen zurueck.
 Die Umwandlung in die Klassen aus datenmodell.py erfolgt spaeter in
-aktivitaeten_lader.py.
+aktivitaeten_service.py.
 """
 
 import json

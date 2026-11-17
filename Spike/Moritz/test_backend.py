@@ -58,7 +58,7 @@ from Backend.server_client import (  # noqa: E402
     DEFAULT_ATHLETE_ID,
     DEFAULT_BATCH_SIZE,
 )
-from Backend.aktivitaeten_lader import (  # noqa: E402
+from Backend.aktivitaeten_service import (  # noqa: E402
     lade_aktivitaeten,
     lade_aktivitaetsdetails,
     lade_messpunkte,

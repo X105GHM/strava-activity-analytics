@@ -29,7 +29,7 @@ Die URL ist für alle gleich. Jeder verwendet aber seinen eigenen persönlichen 
 ## 2. Funktionen importieren
 
 ```python
-from src.Backend.aktivitaeten_lader import (
+from src.Backend.aktivitaeten_service import (
     lade_aktivitaeten,
     lade_aktivitaetsdetails,
     lade_messpunkte,

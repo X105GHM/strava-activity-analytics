@@ -509,4 +509,8 @@ Beispielbody für einen Vollimport beider Accounts:
 | `POST /athletes/{id}/sync` und `GET /sync/jobs/{id}` | Geschützte Dashboard-Verwaltung; keine Team-Syncsteuerung |
 | `source_busy`, `history_complete` und alte `meta`-Modelle | Nicht Bestandteil des neuen Datenvertrags |
 
+<<<<<<< HEAD
 Der neue Server stellt gespeicherte Rohdaten bereit. Er liefert keine berechneten Wochenübersichten, normalisierten Sensorstatusmodelle oder automatisch erzeugten Trainingsanalysen.
+=======
+Der neue Server stellt gespeicherte Rohdaten bereit. Er liefert keine berechneten Wochenübersichten, normalisierten Sensorstatusmodelle oder automatisch erzeugten Trainingsanalysen.
+>>>>>>> origin/main

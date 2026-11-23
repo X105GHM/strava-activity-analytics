@@ -2,8 +2,19 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px #install pip install -r requirements.txt (plotly-express==0.4.1)
 
-from src.Backend.datenmodell import Aktivitaet, LaufAktivitaet, RadAktivitaet,SchwimmAktivitaet
+
+from src.Backend.datenmodell import Aktivitaet, LaufAktivitaet, RadAktivitaet, SchwimmAktivitaet
 from src.Backend.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
+from dataclasses import dataclass
+
+
+
+@dataclass (frozen=True)
+class Metric:
+    label: str
+    emoji: str
+    color: str
+
 
 
 
@@ -78,13 +89,19 @@ class ActivityDetails:
         a = self.activity
         st.header(a.name)
         st.caption(f"{a.start_date:%d.%m.%Y %H:%M}")
-        st.write(f"{len(a.messpunkte)} Messpunkte")
+        #st.write(f"{len(a.messpunkte)} Messpunkte")
 
-        if isinstance(a,LaufAktivitaet|RadAktivitaet):
-            df = pd.DataFrame(a.messpunkte)
+        df = pd.DataFrame(a.messpunkte)
+
+    
+        MetricChart(df).render()
+
+
+        if isinstance(a,LaufAktivitaet|RadAktivitaet): #nur testweise hier
+            #df = pd.DataFrame(a.messpunkte)
 
             
-            fig = px.density_heatmap(
+            fig_hm = px.density_heatmap(
                 df,
                 x="watts",
                 y="heartrate_bpm",
@@ -101,12 +118,77 @@ class ActivityDetails:
                 width=600
             )
 
-            st.plotly_chart(fig)
+
+            st.plotly_chart(fig_hm)  
+
+
         else:
             st.write("Heatmap nicht verfügbar")
 
+class MetricChart():
+
+    METRICS ={
+        "watts": Metric(label="Leistung",emoji="🟠",color="orange"),
+        "cadence": Metric(label="Kadenz",emoji="🔴",color="red"),
+        "speed_m_s": Metric(label="Geschwindigkeit",emoji="🔵",color="blue")
+    }
+
+    def __init__(self,dataframe:pd.DataFrame):
+        self.dataframe = dataframe
 
 
+    def _getAvailableItems(self) ->list[str]:
+        df = self.dataframe
+
+        hasValues = df.notna().any()
+        columns = df.columns[hasValues]
+
+        available : list[str]=[]
+        for element in self.METRICS:
+            if element in columns:
+                available.append(element)
+
+        return available
+
+    def _label(self,column:str)->str:
+        return f"{self.METRICS[column].emoji}{self.METRICS[column].label} "
+
+
+    def render(self) -> None:
+        options = self._getAvailableItems()
+
+        if not options:
+            st.info("Keine Messwerte vorhanden")
+            return
+
+        activity_id = self.dataframe["activity_id"].iloc[0]
+
+        selected =  st.pills(
+            "Verfügbare Werte",
+            options=options,
+            selection_mode="multi",
+            format_func=self._label,
+            default=[options[0]],
+            key=f"metrics_{activity_id}") 
+            
+            #achtung format_func - > modify the display of the options. It receives the raw option 
+            # as an argument and should output the label to be shown for that option. 
+
+
+        fig = px.line(
+            self.dataframe,
+            x="elapsed_seconds",
+            y=selected,
+            labels={
+                "elapsed_seconds": "Zeit in s"
+            }
+        )    
+                
+        fig.update_xaxes(
+                rangeslider_visible = True
+            )
+
+        st.plotly_chart(fig)
 
 
 

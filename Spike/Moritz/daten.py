@@ -1,5 +1,5 @@
 aktivitäten = [
-   {
+    {
         "name": "Morgenlauf",
         "sportart": "Laufen",
         "distanz_km": 5.2,

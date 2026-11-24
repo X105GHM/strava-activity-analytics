@@ -1,25 +1,25 @@
 # Sprint 1 (15.10. - 28.10.)
-PO: Phil Bitter
+PO: Danilo Gebhard
 Scrum Master: Daniel Wild
 ## Planning
 Sprintziel: Mit den Grundlagen von python, git und GitHub bekannt machen sowie erste Erfahrungen sammeln.
 Außerdem die ersten Entscheidungen unseres ersten Meet-Ups am 15.10.2026 zu testen. (Siehe: meetup15_10_26.md)
 Stories: 
 - #1 Datenquelle für Strava-Daten festlegen (meetup15_10_26.md)
-   - #1.1 Eigene Strava API testen
-   - #1.2 Import von GPX Datein testen
+   - #25,#24 Eigene Strava API testen
+   - #18 Import von GPX Datein testen
 - #2 Spike: Python Grundlagen auf realen Projektdaten 
-    - #2.1 Matt:Spike:Grundlagen
+    - #31 Matt:Spike:Grundlagen
         - Repository geklont, im richtigen Ordner gearbeitet
         - .venv aktiv, Pakete installiert
         - daten.py, funktionen.py, app.py 
         - eigener Pull Request gemergt
         - einen fremden Pull Request reviewt
-    - #2.2 Moritz:Spike:Grundlagen
-    - #2.3 Danilo:Spike:Grundlagen
-    - #2.4 Phil:Spike:Grundlagen
-    - #2.5 Leo:Spike:Grundlagen
-    - #2.6 Nils:Spike:Grundlagen
+    - #27 Moritz:Spike:Grundlagen
+    - #30 Danilo:Spike:Grundlagen
+    - #29 Phil:Spike:Grundlagen
+    - #32 Leo:Spike:Grundlagen
+    - #28 Nils:Spike:Grundlagen
 ## Review
 Ziel erreicht? teilweise
 Fertig: 

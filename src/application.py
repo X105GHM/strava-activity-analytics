@@ -25,5 +25,5 @@ description="Die Daten wurden mittels CSV-Datei bereitgestellt, ausgewertet und 
 
 developers=["Danilo.Gebhard", "Moritz.Hörberg","Nils.Nägele",
             "Leopold.Herzog","Matthias.Lell","Phil.Bitter"],
-maintainer=["Daniel.Wild", "Phil.Bitter"],
-tags=["streamlit", "strava", "csv", "datenanalyse", "python"],)
+maintainer=["Daniel.Wild"],
+tags=["Streamlit", "Strava", "API", "Datenanalyse", "Python"],)

@@ -159,7 +159,9 @@ Für die Berechnung der Zwischenzeiten müssen zuvor die Messpunkte geladen word
 
 Die grundlegende Architektur und das Konzept der Schnittstelle wurden selbst entwickelt. Die konkrete Implementierung wurde nach ersten eigenen Implementierungsversuchen und simulierten Anwendungsfällen mit Unterstützung von ChatGPT überarbeitet und getestet. Insbesondere die Objektverwaltung, die Zwischenspeicherung und die Synchronisation der Ladezugriffe wurden dabei verbessert.
 
-Bei Fragen zur Schnittstelle oder deren Verwendung gerne an Danilo wenden.## Datenschnittstelle – `interface.py`
+Bei Fragen zur Schnittstelle oder deren Verwendung gerne an Danilo wenden.
+
+## Datenschnittstelle – `interface.py`
 
 Die `interface.py` stellt eine gemeinsame Schnittstelle für das Frontend und die Analyse bereit. Sie verwaltet bereits geladene Aktivitäten, Detaildaten und Messpunkte zentral im Arbeitsspeicher.
 
@@ -314,7 +316,7 @@ Für die Berechnung der Zwischenzeiten müssen zuvor die Messpunkte geladen word
 - Frontend und Analyse müssen innerhalb desselben Python-Prozesses ausgeführt werden, um den gemeinsamen Speicher zu nutzen.
 - Die zurückgegebenen Objekte sind gemeinsam verwendete Referenzen und keine Kopien.
 - Der `RLock` schützt die internen Ladeoperationen, nicht die nachträgliche Bearbeitung der zurückgegebenen Objekte.
-- Fehler bei der Datenbeschaffung werden an die aufrufende Komponente weitergegeben.
+- Fehler bei der Datenbeschaffung werden an die aufrufende Komponente weitergegeben
 
 ### KI-Hinweis
 

@@ -94,29 +94,6 @@ class ActivityCard():
             return st.button("weitere Details anzeigen",key=f"btn_{a.activity_id}")
 
 
-    ICONS = {
-        "Run": "🏃",
-        "Ride": "🚴",
-        "Swim": "🏊",
-        "Hike": "🥾",
-        "Walk": "🚶"
-    }
-
-    SPORT_NAMES = {
-        "Run": "Laufen",
-        "Ride": "Fahrradfahren",
-        "Swim": "Schwimmen",
-        "Hike": "Wandern",
-        "Walk": "Gehen"
-    }
-
-    COLORS = {
-        "Run": "yellow",
-        "Ride": "green",
-        "Swim": "red",
-        "Hike": "violet",
-        "Walk": "blue"
-    }
 
 class ActivityDetails:
     def __init__(self, activity:Aktivitaet):

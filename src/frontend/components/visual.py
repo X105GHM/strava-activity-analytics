@@ -5,18 +5,59 @@ import plotly.express as px #install pip install -r requirements.txt (plotly-exp
 
 from src.Backend.datenmodell import Aktivitaet, LaufAktivitaet, RadAktivitaet, SchwimmAktivitaet
 from src.Backend.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
+from src.frontend.components.felddefinitionen import FELDER, feldtitel
 from dataclasses import dataclass
 
 
 
-@dataclass (frozen=True)
-class Metric:
-    label: str
+@dataclass(frozen=True)
+class SportStyle:
+    name: str
+    icon: str
+    color: str
+
+@dataclass(frozen=True)
+class MetricStyle:
     emoji: str
     color: str
 
 
+class DisplayConfig:
+    SPORTS = {
+        "Run": SportStyle(name="Laufen", icon="🏃", color="orange"),
+        "Ride": SportStyle(name="Fahrradfahren", icon="🚴", color="green"),
+        "Swim": SportStyle(name="Schwimmen", icon="🏊", color="blue"),
+        "Hike": SportStyle(name="Wandern", icon="🥾", color="violet"),
+        "Walk": SportStyle(name="Gehen", icon="🚶", color="gray"),
+    }
+    DEFAULT_SPORT = SportStyle(name="Sonstiges", icon="🏅", color="gray")
 
+    METRICS = {
+        "watts": MetricStyle(emoji="🟠", color="orange"),
+        "heartrate_bpm": MetricStyle(emoji="🔴", color="red"),
+        "cadence": MetricStyle(emoji="🟣", color="purple"),
+        "speed_m_s": MetricStyle(emoji="🔵", color="dodgerblue"),
+        "altitude_m": MetricStyle(emoji="⚪", color="gray"),
+        "temperature_c": MetricStyle(emoji="🟢", color="green"),
+    }
+    DEFAULT_METRIC = MetricStyle(emoji="⚫", color="black")
+
+
+    @staticmethod
+    def sport(sport_type: str) -> SportStyle:
+        return DisplayConfig.SPORTS.get(sport_type, DisplayConfig.DEFAULT_SPORT)
+
+    @staticmethod
+    def metric(column: str)->MetricStyle:
+        return DisplayConfig.METRICS.get(column, DisplayConfig.DEFAULT_METRIC)
+
+    @staticmethod
+    def name(column: str)->str:
+        return FELDER.get(column, (column, None))[0] #erstes Element - deutscher Name
+
+    @staticmethod
+    def pill_label(column:str)->str:
+        return f"{DisplayConfig.metric(column).emoji}{DisplayConfig.name(column)}"
 
 
 class ActivityCard():
@@ -29,14 +70,11 @@ class ActivityCard():
 
         with st.container(border=True):
 
-            icon = self.ICONS.get(a.sport_type,"🏅")
-            color= self.COLORS.get(a.sport_type,"grey")
-            sport_name = self.SPORT_NAMES.get(a.sport_type,"-")
+            style = DisplayConfig.sport(a.sport_type)
 
-            st.badge(sport_name,icon=icon,color=color)
+            st.badge(style.name,icon=style.icon,color=style.color)
             st.header(f"{a.name} - {a.start_date:%d.%m}")
-            #st.subheader(f"{icon} :{color}[{a.name} {a.start_date:%d.%m}]")
-            #st.caption(f"{a.sport_type} · {a.start_date:%d.%m.%Y %H:%M}")
+
 
             col1, col2, col3 = st.columns(3)
             col1.metric("Distanz", f"{a.distance_m / 1000:.2f} km")
@@ -127,12 +165,6 @@ class ActivityDetails:
 
 class MetricChart():
 
-    METRICS ={
-        "watts": Metric(label="Leistung",emoji="🟠",color="orange"),
-        "cadence": Metric(label="Kadenz",emoji="🔴",color="red"),
-        "speed_m_s": Metric(label="Geschwindigkeit",emoji="🔵",color="blue")
-    }
-
     def __init__(self,dataframe:pd.DataFrame):
         self.dataframe = dataframe
 
@@ -144,14 +176,12 @@ class MetricChart():
         columns = df.columns[hasValues]
 
         available : list[str]=[]
-        for element in self.METRICS:
+        for element in DisplayConfig.METRICS:
             if element in columns:
                 available.append(element)
 
         return available
 
-    def _label(self,column:str)->str:
-        return f"{self.METRICS[column].emoji}{self.METRICS[column].label} "
 
 
     def render(self) -> None:
@@ -167,7 +197,7 @@ class MetricChart():
             "Verfügbare Werte",
             options=options,
             selection_mode="multi",
-            format_func=self._label,
+            format_func=DisplayConfig.pill_label,
             default=[options[0]],
             key=f"metrics_{activity_id}") 
             
@@ -214,25 +244,14 @@ if __name__ == "__main__":
 
     st.set_page_config(layout="wide") #später in der hauptdatei einfügen
     st.title("🏃 Strava Aktivitäten")
-    #columns = st.columns(2)
     left, right = st.columns([1, 2]) 
 
     if "feed" not in st.session_state:
         st.session_state.feed = ActivityFeed(page_size=10)
         st.session_state.feed.load_more()
 
-    feed = st.session_state.feed
+    feed: ActivityFeed = st.session_state.feed
     
-
-#    for index, activity in enumerate(feed.activities):
-#        with columns[left]:
-#            card = ActivityCard(activity)
-#            #card.render()
-
-#            if card.render():
-#                lade_aktivitaet_mit_messpunkten(activity)
-#                st.session_state.feed.selected = activity
-
 
     with left:
 
@@ -273,25 +292,3 @@ if __name__ == "__main__":
 
 
 
-    #selected = ActivityList(activities)
-
-#    for activity in activities:
-#        card = ActivityCard(activity)
-#        card.render()
-
-
-
-#        plot1 = px.density_heatmap
-#        st.plotly_chart
-
-
-# aktuell nicht in benutzung
-#class ActivityList():
-#    def __init__(self,activities:list[Aktivitaet]):
-#        self.activities = activities
-#
-#    def _label(self, activity: Aktivitaet) -> str:
-#        return f"{activity.start_date:%d.%m.%Y} · {activity.name}" 
-#
-#    def render(self) -> Aktivitaet:
-#        return st.selectbox("Aktivität auswählen", options=self.activities,format_func=self._label)

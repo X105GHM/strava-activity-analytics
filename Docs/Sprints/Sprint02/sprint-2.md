@@ -1,4 +1,4 @@
-# Sprint 1 (29.10. - 12.11.)
+# Sprint 2 (29.10. - 12.11.)
 PO: Phil Bitter
 Scrum Master: Daniel Wild und Phil Bitter
 ## Planning
@@ -42,6 +42,7 @@ Stories:
 
 - Übersicht und Diagramm sind noch nicht in einer gemeinsamen App zusammengeführt.
 - X-Achse umschaltbar und Zoom sind in Bearbeitung, es gibt noch kein vorzeigbares Ergebnis. Die zugehörigen Tasks gehen deshalb zurück ins Backlog.
+
 ## Retro
 
 ### Was lief gut

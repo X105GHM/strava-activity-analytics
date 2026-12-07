@@ -5,7 +5,7 @@ secrets.py
 !.env.example
 !.env.sample
 secrets_*.py
+# Python
 __pycache__/
 *.py[cod]
-Spike\Leo\.venv
-.venv
+.venv/

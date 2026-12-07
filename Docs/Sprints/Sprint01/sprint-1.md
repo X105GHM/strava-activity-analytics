@@ -6,8 +6,8 @@ Sprintziel: Mit den Grundlagen von python, git und GitHub bekannt machen sowie e
 Außerdem die ersten Entscheidungen unseres ersten Meet-Ups am 15.10.2026 zu testen. (Siehe: meetup15_10_26.md)
 Stories: 
 - #1 Datenquelle für Strava-Daten festlegen (meetup15_10_26.md)
-   - #25,#24 Eigene Strava API testen
-   - #18 Import von GPX Datein testen
+   - #25, #24 Eigene Strava API testen
+   - #18 Import von GPX Dateien testen
 - #2 Spike: Python Grundlagen auf realen Projektdaten 
     - #31 Matt:Spike:Grundlagen
         - Repository geklont, im richtigen Ordner gearbeitet
@@ -21,12 +21,12 @@ Stories:
     - #32 Leo:Spike:Grundlagen
     - #28 Nils:Spike:Grundlagen
 ## Review
-Ziel erreicht? teilweise
-Fertig: 
+**Ziel erreicht?** teilweise
+**Fertig:** 
    - #1 Datenquelle für Strava-Daten festlegen (meetup15_10_26.md)
    - #2 Spike: Python Grundlagen auf realen Projektdaten 
-Zur¨uck ins Backlog: 
-Feedback:
+**Zurück ins Backlog: **
+**Feedback:**
 - Es fehlte die entgültige Zieldefinition
 - Offene Designe umsetzung führte zu Fragen innerhalb der Gruppe
 - Besseres Kräftemangaement der beteiligten Entwickler
@@ -40,7 +40,7 @@ Learnt:
 - Nutzung der Benutzer Oberfläche anstatt des Terminals
 
 Lacked: 
-- Es fehlte die entgültige Zieldefinition
+- Es fehlte die endgültige Zieldefinition
 - Offene Designe umsetzung führte zu Fragen innerhalb der Gruppe
 
 Maßnahme: 

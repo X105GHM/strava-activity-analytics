@@ -2,9 +2,9 @@
 PO: Phil Bitter
 Scrum Master: Daniel Wild
 ## Planning
-## Planning
+
 ### Sprintziel:
- Die letzten 25 Aktivitätsdaten können mit einer API über einen exteren Server aus Strava eingelesen und in einer zusammenhängenden Streamlitseite geploted werden. Die Daten werden dabei vereinheitlicht über das Datenmodell in Klassen sortiert, sodass es das Streamlit nur noch abrufen muss.
+ Die letzten 25 Aktivitätsdaten können mit einer API über einen externen Server aus Strava eingelesen und in einer zusammenhängenden Streamlitseite geploted werden. Die Daten werden dabei vereinheitlicht über das Datenmodell in Klassen sortiert, sodass es das Streamlit nur noch abrufen muss.
 ### Stories: 
 - #83 Strava-Datenanbindung und Datenverarbeitung 
     - #84 REST-API bereitstellen und Server einrichten 

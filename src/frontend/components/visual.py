@@ -7,6 +7,7 @@ from src.Backend.datenmodell import Aktivitaet, LaufAktivitaet, RadAktivitaet, S
 from src.Backend.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
 from src.frontend.components.felddefinitionen import FELDER, feldtitel
 from dataclasses import dataclass
+from abc import ABC,abstractmethod
 
 
 
@@ -60,6 +61,8 @@ class DisplayConfig:
         return f"{DisplayConfig.metric(column).emoji}{DisplayConfig.name(column)}"
 
 
+
+
 class ActivityCard():
     def __init__(self, activity:Aktivitaet):
         self.activity = activity
@@ -108,56 +111,37 @@ class ActivityDetails:
 
         df = pd.DataFrame(a.messpunkte)
 
-    
         MetricChart(df).render()
+        HeatmapChart(df).render()
 
 
-        if isinstance(a,LaufAktivitaet|RadAktivitaet): #nur testweise hier
-            #df = pd.DataFrame(a.messpunkte)
-
-            
-            fig_hm = px.density_heatmap(
-                df,
-                x="watts",
-                y="heartrate_bpm",
-                color_continuous_scale="Viridis",
-                nbinsx=80,
-                nbinsy= 80,
-                labels={
-                    "watts": "Leistung in W",
-                    "heartrate_bpm": "Herzfrequenz in bpm",
-                    "count": "Anzahl Messpunkte"
-                },
-                title="Verteilung von Leistung und Herzfrequenz",
-                height=600,
-                width=600
-            )
 
 
-            st.plotly_chart(fig_hm)  
-
-
-        else:
-            st.write("Heatmap nicht verfügbar")
-
-class MetricChart():
-
-    def __init__(self,dataframe:pd.DataFrame):
+class Chart(ABC):
+    def __init__(self,dataframe:pd.DataFrame)-> None:
         self.dataframe = dataframe
 
+    @abstractmethod
+    def render(self)->None:
+        """Zeichnet das Chart in Streamlit."""
+
+    def _hasValues(self,column:str)->bool:
+        hasValues = self.dataframe.notna().any()
+        columns = self.dataframe.columns[hasValues] 
+        return column in columns
+
+
+class MetricChart(Chart):
 
     def _getAvailableItems(self) ->list[str]:
-        df = self.dataframe
-
-        hasValues = df.notna().any()
-        columns = df.columns[hasValues]
 
         available : list[str]=[]
         for element in DisplayConfig.METRICS:
-            if element in columns:
+            if self._hasValues(element):
                 available.append(element)
 
         return available
+
 
 
 
@@ -196,6 +180,35 @@ class MetricChart():
             )
 
         st.plotly_chart(fig)
+
+class HeatmapChart(Chart):
+
+    def render(self)->None:
+
+        if not (self._hasValues("watts") and self._hasValues("heartrate_bpm")):
+            st.info("Keine Heatmap verfügbar")
+            return
+
+
+        fig_hm = px.density_heatmap(
+            self.dataframe,
+            x="watts",
+            y="heartrate_bpm",
+            color_continuous_scale="Viridis",
+            nbinsx=80,
+            nbinsy= 80,
+            labels={
+                "watts": "Leistung in W",
+                "heartrate_bpm": "Herzfrequenz in bpm",
+                "count": "Anzahl Messpunkte"
+            },
+            title="Verteilung von Leistung und Herzfrequenz",
+            height=600,
+            width=600
+        )
+
+        st.plotly_chart(fig_hm)  
+
 
 
 

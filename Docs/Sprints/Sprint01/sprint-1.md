@@ -2,9 +2,10 @@
 PO: Danilo Gebhard
 Scrum Master: Daniel Wild
 ## Planning
-Sprintziel: Mit den Grundlagen von python, git und GitHub bekannt machen sowie erste Erfahrungen sammeln.
+### Sprintziel: 
+Mit den Grundlagen von python, git und GitHub bekannt machen sowie erste Erfahrungen sammeln.
 Außerdem die ersten Entscheidungen unseres ersten Meet-Ups am 15.10.2026 zu testen. (Siehe: meetup15_10_26.md)
-Stories: 
+### Stories: 
 - #1 Datenquelle für Strava-Daten festlegen (meetup15_10_26.md)
    - #25, #24 Eigene Strava API testen
    - #18 Import von GPX Dateien testen
@@ -32,16 +33,19 @@ Stories:
 - Besseres Kräftemangaement der beteiligten Entwickler
 - Fehlender Projektumfang soll durch Dozent Daniel Wild festgelegt werden.
 ## Retro
-Liked: 
+### Was lief gut 
 - Team-Arbeit
 
-Learnt: 
+### Was haben wir gelernt
 - Bedienung des Git und teil Programmierung in Python
 - Nutzung der Benutzer Oberfläche anstatt des Terminals
 
-Lacked: 
+### Was hat gefehlt 
 - Es fehlte die endgültige Zieldefinition
 - Offene Designe umsetzung führte zu Fragen innerhalb der Gruppe
 
-Maßnahme: 
--  Erstellung von Backlog einträgen durch den PO aus dem Sprint Meeting am 29.10.2026
+### Maßnahme
+- **Was:** Erstellung von Backlog einträgen durch den PO aus dem Sprint Meeting am 29.10.2026
+- **Wer:** neuer PO Phil Bitter
+- **Bis wann:** Sprint-Planung Sprint 2
+-  

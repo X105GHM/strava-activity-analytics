@@ -37,23 +37,37 @@ Scrum Master: Daniel Wild
 ### Feedback
 
 #### Ergebnis
-
-
-
+- Strava Aktivitäten werden mittels einer REST-API von einem externen Server (Danilo) einglesen
+- Die einzelen Aktivitätsdaten werden in interne Datenobjekteübertragen und anschließend durch das durch das Datenmodell sortiert und mit einheitlichen Standardkennzahlen dargestellt. 
+- Einzelne aktivitäten, mit unterschiedlichen Namen  werden erkannt und dirket bereinigt. 
+- Erste Analysen der Herzfrequenzzonenberechnung sowie für die Leistungszonenberechnung waren möglich müssen jedoch noch verbessert werden.
+- Ein erster Footer zur darstellung der wichtigsten APP-Informationen wurde versuchs weise entwickelt, wird aber ebenfalls nochmals in die nächste woche übernommen.
+- Die einzelen Komponenten, wie Diagramme, Overview, Select-Drop-down funktionieren sind aber noch nicht main konform, weshalb auch diese als offen gelten und nochmals mit übernommen werden.
 
 #### Offen
-
+- Verbesserung der bereits bestehenden einzelnen Komponenten für Streamlit (großteils comitted aber noch nicht mittels Pull Request auf dem Hauptzweig, oder zusammengeführt)
+    - Übersicht,
+    - interaktives Diagramm mit Achsen-Umschaltung
+    - Zoom und Bereichs-Slider
+- Feinschliff und Anpassung der Herz und Leistungszonen Berechnung
 
 ## Retro
 
 ### Was lief gut
-
+- Die Zusammenarbeit im Team war konstruktiv, Fragen wurden schnell beantwortet, und ohne großen trubel bearbeitet.
+- Das Backend wurde innerhalb einer Woche neu strukturiert und aufgebaut, sodass sie als Grundlage für alle weiteren Frontend-Features gilt.
+- Die Aufgabenverteilung war klarer als in Sprint 2, denn jeder hatte genau seine Tasks zugeordnet und sichtilich priorisiert, sodass zuerst die wichtigen Aufgaben P0 und anschließend die weniger wichtigen Aufgaben abgearbeitet wurden (P0, P1, P2, keine Prio).
 
 ### Was haben wir gelernt
-
+- Den Umgang mit der REST-API
+- Wie ein einheitliches Datenmodell das Frontend unabhäniger von dem Backend macht und somit in Zukunft zu Arbeitsersparnis und -vereinfachung führt
+- Ein Task erst als fertig gilt, wenn er gemergt wurde. (Commiten ist gut aber die Definition of Done ist erst bei einem Merge-Befehl erreicht)
+- Kleine, häufige Pull Request sind einfacher zu reviewen als ein großer am Ende.
+- Bei bearbeitung einer Aufgabe, egal welcher Größenordnung, sollte anschließend immer committed werden, damit fehler früher entdeckt werden.
 
 ### Was hat gefehlt
--
+- Frontend-Teile sind committed, aber es kam kein Pull Request. Dadurch gab es kein Review und keinen Merge, und die Tasks zählen zum zweiten Mal als nicht abgeschlossen.
+- Der Abschluss der Backlogs passiert oft erst Mittwochabend, wodurch kaum Zeit für Reviews, das Zusammenführen oder für Test bleibt.
 ### Maßnahme
 - **Was:** 
 - **Wer:** 

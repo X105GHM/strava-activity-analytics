@@ -2,8 +2,9 @@
 PO: Phil Bitter
 Scrum Master: Daniel Wild und Phil Bitter
 ## Planning
-Sprintziel: Aktivitätsdaten aus Strava können eingelesen und in einem ersten Diagramm angezeigt werden
-Stories: 
+### Sprintziel: 
+Aktivitätsdaten aus Strava können eingelesen und in einem ersten Diagramm angezeigt werden
+### Stories: 
 - #56 /#57 Ordnerstruktur src/ anlegen
     - #60 Eigene Ordnerstruktur für Datenformat der Schnittstelle Backend und Frontend
     - #61 Eigene Ordnerstruktur für das Streamlit-Gerüst

@@ -32,7 +32,7 @@ Scrum Master: Daniel Wild
 **Ziel erreicht?** Größtenteils
 
 - **Fertig:** 
-- **Zurück ins Backlog:** #50, #52, #53, #54, #55
+- **Zurück ins Backlog:** #50, #52, #53, #54, #55, #76, #81, #87, #88, #89
 
 ### Feedback
 

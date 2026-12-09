@@ -44,6 +44,7 @@ streamlit run app.py
 Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
 
 ## Projektstruktur
+```text
 strava-activity-analytics/
 ├── data/
 │   ├── activities/
@@ -167,10 +168,9 @@ strava-activity-analytics/
 ├── README.md
 ├── requirements.txt
 └── REST_API.md
-
+```
 
 ## Erstes Meetup
-- [Sprint01](Docs/Sprints/Sprint01)
 - [Protokoll Projektbesprechung](<Docs/Sprints/Sprint01/Protokoll Projektbesprechung 1.pdf>)
 ## Sprintdokumentation:
 - [Sprint 1](Docs/Sprints/Sprint01/sprint-1.md)

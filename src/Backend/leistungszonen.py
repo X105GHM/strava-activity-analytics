@@ -1,7 +1,7 @@
 # =====================================================
 #   Autor:                 Leo
 #   Erstellungsdatum:      25.11.2026
-#   Zuletzt bearbeitet:    25.11.2026
+#   Zuletzt bearbeitet:    09.12.2026
 #   Beschreibung:          7-Zonen-Leistungsmodell nach Coggan (Strava-Logik)
 #                          fuer einzelne Aktivitaeten und Zeitraeume.
 #   Datei:                 leistungszonen.py
@@ -27,8 +27,8 @@ from datetime import datetime, timedelta, timezone
 from math import isfinite
 from typing import Iterable, Sequence
 
-from .aktivitaeten_service import lade_messpunkte
 from .datenmodell import Aktivitaet, Messpunkt
+from .interface import daten
 
 
 # =========================================================
@@ -52,7 +52,7 @@ _COGGAN_ZONEN: tuple[tuple[str, str, float | None], ...] = (
 
 
 # =========================================================
-# DATENMODELLE 
+# DATENMODELLE
 # =========================================================
 
 @dataclass(frozen=True)
@@ -202,6 +202,46 @@ def _mit_utc(datum: datetime) -> datetime:
     return datum.replace(tzinfo=timezone.utc) if datum.tzinfo is None else datum
 
 
+def _runde_prozente_auf_100(prozentwerte: Sequence[float]) -> list[int]:
+    """Rundet Prozentwerte nach dem Groesste-Reste-Verfahren auf exakt 100 %."""
+    if not prozentwerte or sum(prozentwerte) <= 0.0:
+        return [0] * len(prozentwerte)
+
+    basis = [int(wert) for wert in prozentwerte]
+    rest_punkte = 100 - sum(basis)
+
+    if rest_punkte > 0:
+        reste = [wert - ganz for wert, ganz in zip(prozentwerte, basis)]
+        reihenfolge = sorted(
+            range(len(prozentwerte)),
+            key=lambda i: (reste[i], prozentwerte[i], -i),
+            reverse=True,
+        )
+        for index in reihenfolge[:rest_punkte]:
+            basis[index] += 1
+
+    return basis
+
+
+def _loese_aktivitaet_auf(aktivitaet: Aktivitaet | int) -> Aktivitaet:
+    """Liefert ein Aktivitaetsobjekt direkt oder laedt es anhand der ID ueber interface.py."""
+    if isinstance(aktivitaet, bool):
+        raise TypeError("aktivitaet muss ein Aktivitaet-Objekt oder eine activity_id (int) sein.")
+    if isinstance(aktivitaet, int):
+        return daten.aktivitaet(aktivitaet)
+    return aktivitaet
+
+
+def _hole_messpunkte(
+    aktivitaet: Aktivitaet,
+    messpunkte_nachladen: bool,
+) -> Sequence[Messpunkt]:
+    """Nutzt vorhandene Messpunkte oder laedt sie zentral ueber interface.py nach."""
+    if aktivitaet.messpunkte or not messpunkte_nachladen:
+        return aktivitaet.messpunkte
+    return daten.messpunkte(aktivitaet.activity_id)
+
+
 # =========================================================
 # KERNBERECHNUNG (SEGMENTIERUNG -> GLAETTUNG -> ZEITINTEGRATION)
 # =========================================================
@@ -274,10 +314,11 @@ def _baue_auswertung(
 ) -> LeistungszonenAuswertung:
     """Verpackt die berechneten Sekunden in das fertige Auswertungsobjekt."""
     gesamt = sum(zonen_sekunden)
+    prozentwerte = [(sek / gesamt * 100.0) if gesamt > 0 else 0.0 for sek in zonen_sekunden]
+    gerundet = _runde_prozente_auf_100(prozentwerte)
     zonen = []
 
-    for grenze, sek in zip(grenzen, zonen_sekunden):
-        prozent = (sek / gesamt * 100.0) if gesamt > 0 else 0.0
+    for grenze, sek, prozent, prozent_gerundet in zip(grenzen, zonen_sekunden, prozentwerte, gerundet):
         zonen.append(
             Leistungszone(
                 zone=grenze.zone,
@@ -287,7 +328,7 @@ def _baue_auswertung(
                 watt_bereich_text=grenze.text,
                 sekunden=sek,
                 prozent=prozent,
-                prozent_gerundet=int(round(prozent)),
+                prozent_gerundet=prozent_gerundet,
             )
         )
 
@@ -305,7 +346,7 @@ def _baue_auswertung(
 # =========================================================
 
 def berechne_leistungszonen_aktivitaet(
-    aktivitaet: Aktivitaet,
+    aktivitaet: Aktivitaet | int,
     ftp: float = DEFAULT_FTP_WATTS,
     *,
     messpunkte_nachladen: bool = True,
@@ -314,13 +355,12 @@ def berechne_leistungszonen_aktivitaet(
     """Berechnet die 7 Coggan-Leistungszonen fuer eine einzelne Aktivitaet."""
     ftp_val = _pruefe_ftp(ftp)
     grenzen = berechne_zonengrenzen(ftp_val)
+    akt = _loese_aktivitaet_auf(aktivitaet)
 
-    if not aktivitaet.messpunkte and messpunkte_nachladen:
-        lade_messpunkte(aktivitaet)
-
-    sekunden = _berechne_zonen_sekunden(aktivitaet.messpunkte, grenzen, glaettungsfenster)
+    messpunkte = _hole_messpunkte(akt, messpunkte_nachladen)
+    sekunden = _berechne_zonen_sekunden(messpunkte, grenzen, glaettungsfenster)
     hat_werte = sum(sekunden) > 0
-    hinweis = None if hat_werte else f"Fuer '{aktivitaet.name}' gibt es keine Watt-Messpunkte."
+    hinweis = None if hat_werte else f"Fuer '{akt.name}' gibt es keine Watt-Messpunkte."
 
     return _baue_auswertung(
         ftp=ftp_val,
@@ -332,7 +372,7 @@ def berechne_leistungszonen_aktivitaet(
 
 
 def berechne_leistungszonen_zeitraum(
-    aktivitaeten: Iterable[Aktivitaet],
+    aktivitaeten: Iterable[Aktivitaet | int],
     ftp: float = DEFAULT_FTP_WATTS,
     *,
     tage: int | None = None,
@@ -360,7 +400,9 @@ def berechne_leistungszonen_zeitraum(
     gesamt_sekunden = [0.0] * len(grenzen)
     anzahl_ausgewertet = 0
 
-    for akt in aktivitaeten:
+    for eintrag in aktivitaeten:
+        akt = _loese_aktivitaet_auf(eintrag)
+
         if erlaubte_sportarten and akt.sport_type.strip().lower() not in erlaubte_sportarten:
             continue
 
@@ -370,10 +412,8 @@ def berechne_leistungszonen_zeitraum(
         if end_datum is not None and akt_datum > _mit_utc(end_datum):
             continue
 
-        if not akt.messpunkte and messpunkte_nachladen:
-            lade_messpunkte(akt)
-
-        akt_sekunden = _berechne_zonen_sekunden(akt.messpunkte, grenzen, glaettungsfenster)
+        messpunkte = _hole_messpunkte(akt, messpunkte_nachladen)
+        akt_sekunden = _berechne_zonen_sekunden(messpunkte, grenzen, glaettungsfenster)
         if sum(akt_sekunden) > 0:
             anzahl_ausgewertet += 1
             for i in range(len(grenzen)):
@@ -405,28 +445,3 @@ __all__ = [
     "berechne_leistungszonen_zeitraum",
 ]
 
-
-# =========================================================
-# DIREKTER TESTLAUF (im Projekt-Hauptordner: python -m src.Backend.leistungszonen)
-# =========================================================
-
-if __name__ == "__main__":
-    from .aktivitaeten_service import lade_aktivitaeten
-
-    print("Lade letzte 5 Aktivitaeten vom Server...")
-    aktivitaeten, _, _ = lade_aktivitaeten(offset=0, limit=5)
-
-    if not aktivitaeten:
-        print("Keine Aktivitaeten gefunden.")
-    else:
-        erste = aktivitaeten[0]
-        ergebnis = berechne_leistungszonen_aktivitaet(erste)
-
-        print(f"\nAuswertung fuer: {erste.name} ({erste.sport_type})")
-        print(f"FTP: {ergebnis.ftp_watts:.0f} W | Aktive Zeit mit Watt: {ergebnis.gesamt_sekunden:.0f} s")
-        if ergebnis.hinweis:
-            print("Hinweis:", ergebnis.hinweis)
-
-        for z in reversed(ergebnis.zonen):
-            balken = "█" * (z.prozent_gerundet // 3)
-            print(f"{z.zone} | {z.watt_bereich_text:<11} | {z.zeit_formatiert:>7} | {z.prozent_gerundet:>3} % {balken}")

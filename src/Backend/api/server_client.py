@@ -71,7 +71,7 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     secrets_path = (
         Path(config_path).expanduser().resolve()
         if config_path is not None
-        else Path(__file__).resolve().parents[2] / "Secrets" / "secrets.py"
+        else Path(__file__).resolve().parents[3] / "Secrets" / "secrets.py"
     )
 
     if not secrets_path.is_file():

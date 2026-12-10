@@ -1,7 +1,7 @@
 # =====================================================
 #   Autor:                 Leo
 #   Erstellungsdatum:      25.11.2026
-#   Zuletzt bearbeitet:    09.12.2026
+#   Zuletzt bearbeitet:    10.12.2026
 #   Beschreibung:          7-Zonen-Leistungsmodell nach Coggan (Strava-Logik)
 #                          fuer einzelne Aktivitaeten und Zeitraeume.
 #   Datei:                 leistungszonen.py
@@ -25,7 +25,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from math import isfinite
-from typing import Iterable, Sequence
+from typing import Iterable, Protocol, Sequence
 
 from .datenmodell import Aktivitaet, Messpunkt
 from .interface import daten
@@ -49,6 +49,18 @@ _COGGAN_ZONEN: tuple[tuple[str, str, float | None], ...] = (
     ("Z6", "Anaerobe Kapazitaet", 1.50),
     ("Z7", "Neuromuskulaere Leistung", None),
 )
+
+
+# =========================================================
+# SCHNITTSTELLE FUER DATENQUELLE (DEPENDENCY INVERSION)
+# =========================================================
+
+class LeistungsDatenQuelle(Protocol):
+    """Minimale Schnittstelle fuer das Nachladen von Aktivitaeten und Messpunkten."""
+
+    def aktivitaet(self, activity_id: int) -> Aktivitaet: ...
+
+    def messpunkte(self, activity_id: int) -> Sequence[Messpunkt]: ...
 
 
 # =========================================================
@@ -223,23 +235,27 @@ def _runde_prozente_auf_100(prozentwerte: Sequence[float]) -> list[int]:
     return basis
 
 
-def _loese_aktivitaet_auf(aktivitaet: Aktivitaet | int) -> Aktivitaet:
-    """Liefert ein Aktivitaetsobjekt direkt oder laedt es anhand der ID ueber interface.py."""
+def _loese_aktivitaet_auf(
+    aktivitaet: Aktivitaet | int,
+    datenquelle: LeistungsDatenQuelle = daten,
+) -> Aktivitaet:
+    """Liefert ein Aktivitaetsobjekt direkt oder laedt es anhand der ID ueber die Datenquelle."""
     if isinstance(aktivitaet, bool):
         raise TypeError("aktivitaet muss ein Aktivitaet-Objekt oder eine activity_id (int) sein.")
     if isinstance(aktivitaet, int):
-        return daten.aktivitaet(aktivitaet)
+        return datenquelle.aktivitaet(aktivitaet)
     return aktivitaet
 
 
 def _hole_messpunkte(
     aktivitaet: Aktivitaet,
     messpunkte_nachladen: bool,
+    datenquelle: LeistungsDatenQuelle = daten,
 ) -> Sequence[Messpunkt]:
-    """Nutzt vorhandene Messpunkte oder laedt sie zentral ueber interface.py nach."""
+    """Nutzt vorhandene Messpunkte oder laedt sie ueber die Datenquelle nach."""
     if aktivitaet.messpunkte or not messpunkte_nachladen:
         return aktivitaet.messpunkte
-    return daten.messpunkte(aktivitaet.activity_id)
+    return datenquelle.messpunkte(aktivitaet.activity_id)
 
 
 # =========================================================
@@ -351,13 +367,14 @@ def berechne_leistungszonen_aktivitaet(
     *,
     messpunkte_nachladen: bool = True,
     glaettungsfenster: int = DEFAULT_SMOOTHING_WINDOW,
+    datenquelle: LeistungsDatenQuelle = daten,
 ) -> LeistungszonenAuswertung:
     """Berechnet die 7 Coggan-Leistungszonen fuer eine einzelne Aktivitaet."""
     ftp_val = _pruefe_ftp(ftp)
     grenzen = berechne_zonengrenzen(ftp_val)
-    akt = _loese_aktivitaet_auf(aktivitaet)
+    akt = _loese_aktivitaet_auf(aktivitaet, datenquelle)
 
-    messpunkte = _hole_messpunkte(akt, messpunkte_nachladen)
+    messpunkte = _hole_messpunkte(akt, messpunkte_nachladen, datenquelle)
     sekunden = _berechne_zonen_sekunden(messpunkte, grenzen, glaettungsfenster)
     hat_werte = sum(sekunden) > 0
     hinweis = None if hat_werte else f"Fuer '{akt.name}' gibt es keine Watt-Messpunkte."
@@ -381,6 +398,7 @@ def berechne_leistungszonen_zeitraum(
     sportarten: Iterable[str] | None = None,
     messpunkte_nachladen: bool = True,
     glaettungsfenster: int = DEFAULT_SMOOTHING_WINDOW,
+    datenquelle: LeistungsDatenQuelle = daten,
 ) -> LeistungszonenAuswertung:
     """Fasst die Leistungszonen ueber mehrere Aktivitaeten zusammen (z. B. 30, 90, 180 Tage)."""
     ftp_val = _pruefe_ftp(ftp)
@@ -401,7 +419,7 @@ def berechne_leistungszonen_zeitraum(
     anzahl_ausgewertet = 0
 
     for eintrag in aktivitaeten:
-        akt = _loese_aktivitaet_auf(eintrag)
+        akt = _loese_aktivitaet_auf(eintrag, datenquelle)
 
         if erlaubte_sportarten and akt.sport_type.strip().lower() not in erlaubte_sportarten:
             continue
@@ -412,7 +430,7 @@ def berechne_leistungszonen_zeitraum(
         if end_datum is not None and akt_datum > _mit_utc(end_datum):
             continue
 
-        messpunkte = _hole_messpunkte(akt, messpunkte_nachladen)
+        messpunkte = _hole_messpunkte(akt, messpunkte_nachladen, datenquelle)
         akt_sekunden = _berechne_zonen_sekunden(messpunkte, grenzen, glaettungsfenster)
         if sum(akt_sekunden) > 0:
             anzahl_ausgewertet += 1
@@ -437,6 +455,7 @@ def berechne_leistungszonen_zeitraum(
 __all__ = [
     "DEFAULT_FTP_WATTS",
     "DEFAULT_SMOOTHING_WINDOW",
+    "LeistungsDatenQuelle",
     "Zonengrenze",
     "Leistungszone",
     "LeistungszonenAuswertung",

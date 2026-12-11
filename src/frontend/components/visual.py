@@ -12,9 +12,9 @@ import pandas as pd
 import plotly.express as px
 
 
-from src.Backend.datenmodell import Aktivitaet, LandAktivitaet, LaufAktivitaet, RadAktivitaet, SchwimmAktivitaet
-from src.Backend.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
-from src.Backend.einheiten import formatiere_pace, m_s_in_km_h, formatiere_dauer, meter_in_kilometer
+from src.Backend.modelle.datenmodell import Aktivitaet, LandAktivitaet, LaufAktivitaet, RadAktivitaet, SchwimmAktivitaet
+from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
+from src.Backend.helper.einheiten import formatiere_pace, m_s_in_km_h, formatiere_dauer, meter_in_kilometer
 from src.frontend.components.felddefinitionen import FELDER, feldtitel
 from dataclasses import dataclass
 from abc import ABC,abstractmethod

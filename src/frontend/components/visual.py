@@ -19,7 +19,9 @@ from src.frontend.config.felddefinitionen import FELDER, feldtitel
 from src.frontend.config.display_config import DisplayConfig
 from dataclasses import dataclass
 from abc import ABC,abstractmethod
-
+from src.frontend.components.charts.base_chart import Chart
+from src.frontend.components.charts.metric_chart import MetricChart
+from src.frontend.components.charts.heatmap_chart import HeatmapChart
 
 class ActivityCard():
     def __init__(self, activity:Aktivitaet):
@@ -113,93 +115,6 @@ class ActivityDetails:
         HeatmapChart(df).render()
 
 
-
-
-class Chart(ABC):
-    def __init__(self,dataframe:pd.DataFrame)-> None:
-        self.dataframe = dataframe
-
-    @abstractmethod
-    def render(self)->None:
-        """Zeichnet den Chart in Streamlit."""
-
-    def _hasValues(self,column:str)->bool:
-        hasValues = self.dataframe.notna().any()
-        columns = self.dataframe.columns[hasValues] 
-        return column in columns
-
-
-class MetricChart(Chart):
-
-    def _getAvailableItems(self) ->list[str]:
-
-        available : list[str]=[]
-        for element in DisplayConfig.METRICS:
-            if self._hasValues(element):
-                available.append(element)
-
-        return available
-
-    def render(self) -> None:
-        options = self._getAvailableItems()
-
-        if not options:
-            st.info("Keine Messwerte vorhanden")
-            return
-
-        activity_id = self.dataframe["activity_id"].iloc[0]
-
-        selected =  st.pills(
-            "Verfügbare Werte",
-            options=options,
-            selection_mode="multi",
-            format_func=DisplayConfig.pill_label,
-            default=[options[0]],
-            key=f"metrics_{activity_id}") 
-            
-
-        fig = px.line(
-            self.dataframe,
-            x="elapsed_seconds",
-            y=selected,
-            labels={
-                "elapsed_seconds": "Zeit in s"
-            }
-        )    
-                
-        fig.update_xaxes(
-                rangeslider_visible = True
-            )
-
-        st.plotly_chart(fig)
-
-
-class HeatmapChart(Chart):
-
-    def render(self)->None:
-
-        if not (self._hasValues("watts") and self._hasValues("heartrate_bpm")):
-            st.info("Keine Heatmap verfügbar")
-            return
-
-        fig_hm = px.density_heatmap(
-            self.dataframe,
-            x="watts",
-            y="heartrate_bpm",
-            color_continuous_scale="Viridis",
-            nbinsx=80,
-            nbinsy= 80,
-            labels={
-                "watts": "Leistung in W",
-                "heartrate_bpm": "Herzfrequenz in bpm",
-                "count": "Anzahl Messpunkte"
-            },
-            title="Verteilung von Leistung und Herzfrequenz",
-            height=600,
-            width=600
-        )
-
-        st.plotly_chart(fig_hm)  
 
 
 

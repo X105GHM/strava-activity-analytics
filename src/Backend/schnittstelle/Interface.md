@@ -27,7 +27,7 @@ Das Frontend und die Analyse sollen für die Datenbeschaffung ausschließlich au
 ### Import der Schnittstelle
 
 ```python
-from .interface import daten
+from src.Backend.schnittstelle.interface import daten
 ```
 
 Der Importpfad muss gegebenenfalls an die Position der aufrufenden Datei innerhalb der Projektstruktur angepasst werden.
@@ -95,7 +95,7 @@ aktivitaet.messpunkte
 Die Analyse kann unabhängig vom Frontend auf dieselbe Schnittstelle zugreifen.
 
 ```python
-from .interface import daten
+from src.Backend.schnittstelle.interface import daten
 
 aktivitaet = daten.aktivitaet(
     activity_id,
@@ -117,7 +117,7 @@ Falls das Frontend diese Daten innerhalb desselben Python-Prozesses bereits gela
 Die im Datenmodell definierten Properties können weiterhin direkt verwendet werden.
 
 ```python
-from .datenmodell import (
+from src.Backend.modelle.datenmodell import (
     RadAktivitaet,
     LaufAktivitaet,
     SchwimmAktivitaet
@@ -190,7 +190,7 @@ Das Frontend und die Analyse sollen für die Datenbeschaffung ausschließlich au
 ### Import der Schnittstelle
 
 ```python
-from .interface import daten
+from src.Backend.schnittstelle.interface import daten
 ```
 
 Der Importpfad muss gegebenenfalls an die Position der aufrufenden Datei innerhalb der Projektstruktur angepasst werden.
@@ -258,7 +258,7 @@ aktivitaet.messpunkte
 Die Analyse kann unabhängig vom Frontend auf dieselbe Schnittstelle zugreifen.
 
 ```python
-from .interface import daten
+from src.Backend.schnittstelle.interface import daten
 
 aktivitaet = daten.aktivitaet(
     activity_id,
@@ -280,7 +280,7 @@ Falls das Frontend diese Daten innerhalb desselben Python-Prozesses bereits gela
 Die im Datenmodell definierten Properties können weiterhin direkt verwendet werden.
 
 ```python
-from .datenmodell import (
+from src.Backend.modelle.datenmodell import (
     RadAktivitaet,
     LaufAktivitaet,
     SchwimmAktivitaet

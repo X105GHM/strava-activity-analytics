@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from .datenmodell import (
+from ..modelle.datenmodell import (
     Aktivitaet,
     LandAktivitaet,
     LandMesspunkt,
@@ -32,7 +32,7 @@ from .datenmodell import (
     SchwimmAktivitaet,
     SchwimmMesspunkt,
 )
-from .server_client import (
+from ..api.server_client import (
     DEFAULT_ATHLETE_ID,
     DEFAULT_BATCH_SIZE,
     get_activity_details,

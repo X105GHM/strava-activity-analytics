@@ -7,7 +7,7 @@ Die Helper arbeiten mit den Werten aus `datenmodell.py`. Eine Aktivität aus dem
 `FELDER` ordnet jedem Attribut und jeder öffentlichen Property ein Paar aus deutscher Bezeichnung und Einheit zu. Für Felder wie `name` oder `moving` ist die Einheit `None`. Die Schlüssel bleiben beim Datenzugriff erhalten.
 
 ```python
-from src.Backend.felddefinitionen import FELDER, feldtitel
+from src.frontend.components.felddefinitionen import FELDER, feldtitel
 
 # Beispiel mit einem Messpunkt aus aktivitaet.messpunkte
 kanaele = [key for key in ("distance_m", "watts", "cadence") if hasattr(punkt, key)]
@@ -21,7 +21,7 @@ wert = getattr(punkt, key)          # numerischer Wert in Metern
 
 ## Zahlen umrechnen
 
-| Funktion in `src.Backend.einheiten` | Beispiel |
+| Funktion in `src.Backend.helper.einheiten` | Beispiel |
 |---|---|
 | `zeit_umrechnen(wert, von, nach)` | `zeit_umrechnen(90_000, "ms", "min")` → 1,5. Einheiten sind `ms`, `s`, `min`, `h`. |
 | `m_s_in_km_h`, `km_h_in_m_s` | 5 m/s ↔ 18 km/h |
@@ -34,8 +34,8 @@ Die Funktionen liefern Zahlen für Diagramme und Berechnungen. Ein fehlender Wer
 ## Dauer und Pace anzeigen
 
 ```python
-from src.Backend.einheiten import formatiere_dauer, formatiere_pace
-from src.Backend.felddefinitionen import FELDER
+from src.Backend.helper.einheiten import formatiere_dauer, formatiere_pace
+from src.frontend.components.felddefinitionen import FELDER
 
 dauer = formatiere_dauer(aktivitaet.moving_time_s)  # 3661 s → "01:01:01"
 

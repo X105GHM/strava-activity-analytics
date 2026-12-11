@@ -6,8 +6,8 @@
 #   Datei:                 felddefinitionen.py
 # =====================================================
 
-from ...Backend.datenmodell import Aktivitaet, LaufAktivitaet, LaufMesspunkt, Messpunkt
-from ...Backend.datenmodell import RadAktivitaet, RadMesspunkt, Zwischenzeit
+from src.Backend.modelle.datenmodell import Aktivitaet, LaufAktivitaet, LaufMesspunkt, Messpunkt
+from src.Backend.modelle.datenmodell import RadAktivitaet, RadMesspunkt, Zwischenzeit
 
 # Jeder Eintrag beschreibt den Wert genau so, wie ihn das Modell liefert.
 FELDER: dict[str, tuple[str, str | None]] = {

@@ -9,6 +9,7 @@ class MesspunktProtokoll(Protocol):
     """Definiert, dass ein Messpunkt nur Zeit und Herzfrequenz bereitstellen muss."""
     elapsed_seconds: float | int
     heartrate_bpm: float | int | None
+    moving: bool | None
 
 
 class AktivitaetProtokoll(Protocol):
@@ -29,6 +30,10 @@ class ZonenModell(ABC):
     def bestimme_zone(self, puls_wert: float) -> str:
         pass
 
+    def hole_hfmax_info(self) -> tuple[float | None, bool]:
+        """Gibt (verwendete_hfmax, ist_standardwert) zurück."""
+        return None, False
+
 
 class StandardZonenModell(ZonenModell):
     """
@@ -44,8 +49,11 @@ class StandardZonenModell(ZonenModell):
             and HFmaxExtern > 0
         ):
             self.HFmax = float(HFmaxExtern)
+            self.hfmax_ist_standard = False  
         else:
             self.HFmax = 200.0
+            self.hfmax_ist_standard = True   
+
 
         # Zonengrenzen berechnen
         self.Zone_1 = (self.HFmax * 0.50, self.HFmax * 0.60)
@@ -53,6 +61,9 @@ class StandardZonenModell(ZonenModell):
         self.Zone_3 = (self.HFmax * 0.70, self.HFmax * 0.80)
         self.Zone_4 = (self.HFmax * 0.80, self.HFmax * 0.90)
         self.Zone_5 = (self.HFmax * 0.90, self.HFmax)
+
+    def hole_hfmax_info(self) -> tuple[float | None, bool]:
+        return self.HFmax, self.hfmax_ist_standard    
 
     def hole_grenzen(self) -> dict[str, tuple[float, float]]:
         return {
@@ -91,6 +102,10 @@ class ZonenErgebnis:
     Aktuelle_Zone_Auswertung: list[dict[str, Any]]
     Dauer_pro_Zone_Sekunden: dict[str, float]
     Prozentuale_Verteilung: dict[str, float]
+    Verwendete_HFmax: float | None = None
+    HFmax_Ist_Standard: bool = False
+    Bewegungszeit_Sekunden: float = 0.0
+    Gesamtzeit_Sekunden: float = 0.0
 
 
 # --- 4. Hauptklasse (Dependency Inversion & zeitgewichtete Auswertung) ---
@@ -106,6 +121,8 @@ class HerzfrequenzAnalyse:
         HFmaxExtern: int | float | None = None,
         zonen_modell: ZonenModell | None = None,
         PAUSEN_GRENZE_SEKUNDEN: float = 10.0,
+        nur_bewegungszeit: bool = True,
+
     ) -> None:
         """
         Initialisiert die Analyse.
@@ -113,6 +130,8 @@ class HerzfrequenzAnalyse:
         """
         self.aktivitaet = aktivitaet
         self.PAUSEN_GRENZE_SEKUNDEN = PAUSEN_GRENZE_SEKUNDEN
+        self.nur_bewegungszeit = nur_bewegungszeit
+        
 
         # Nutzt entweder ein von außen übergebenes ZonenModell oder das StandardZonenModell
         if zonen_modell is not None:
@@ -120,114 +139,137 @@ class HerzfrequenzAnalyse:
         else:
             self.zonen_modell = StandardZonenModell(HFmaxExtern=HFmaxExtern)
 
+    @staticmethod
+    def _normalisiere_moving(wert: Any) -> bool | None:
+        if wert is None or isinstance(wert, bool):
+            return wert
+        if isinstance(wert, (int, float)):
+            return bool(wert)
+        if isinstance(wert, str):
+            text = wert.strip().lower()
+            if text in ("true", "1", "yes"):
+                return True
+            if text in ("false", "0", "no"):
+                return False
+        return None        
+
     def auswerten(self) -> ZonenErgebnis:
         """
         Wertet alle Messpunkte der Aktivität zeitgewichtet über 'elapsed_seconds' aus.
         """
-        GesamtZonen = 0.0
-        Z_Zone_1 = 0.0
-        Z_Zone_2 = 0.0
-        Z_Zone_3 = 0.0
-        Z_Zone_4 = 0.0
-        Z_Zone_5 = 0.0
-        Z_Keine_Zone = 0.0
+        zeiten_sekunden: dict[str, float] = {
+            "Zone 1": 0.0,
+            "Zone 2": 0.0,
+            "Zone 3": 0.0,
+            "Zone 4": 0.0,
+            "Zone 5": 0.0,
+            "Keine Zone": 0.0,
+            "Fehlender Puls": 0.0,
+            "Pause / Datenlücke": 0.0,
+        }
 
-        Prozent_Zone_1 = 0.0
-        Prozent_Zone_2 = 0.0
-        Prozent_Zone_3 = 0.0
-        Prozent_Zone_4 = 0.0
-        Prozent_Zone_5 = 0.0
-        Prozent_Keine_Zone = 0.0
-
+        gesamt_zeit = 0.0
+        bewegungs_zeit = 0.0
         Aktuelle_Zone_Auswertung: list[dict[str, Any]] = []
 
         messpunkte = getattr(self.aktivitaet, "messpunkte", []) or []
-        VektorLänge = len(messpunkte)
-        x = 0
+        vektor_laenge = len(messpunkte)
 
-        while x < VektorLänge:
+        for x in range(vektor_laenge):
             aktueller_messpunkt = messpunkte[x]
             aktueller_puls = aktueller_messpunkt.heartrate_bpm
             aktuelle_zeit = float(aktueller_messpunkt.elapsed_seconds)
+            ist_in_bewegung = self._normalisiere_moving(
+                getattr(aktueller_messpunkt, "moving", None)
+            )
 
-            # 1. Zeitspanne (delta_t) bis zum nächsten Messpunkt berechnen
-            if x < VektorLänge - 1:
+            # 1. Zeitspanne (delta_t) berechnen: letzter Punkt = 0.0 s
+            if x < vektor_laenge - 1:
                 naechste_zeit = float(messpunkte[x + 1].elapsed_seconds)
                 delta_t = max(0.0, naechste_zeit - aktuelle_zeit)
             else:
-                delta_t = 1.0
+                delta_t = 0.0
 
-            # 2. Fehlende Werte oder gültige Pulswerte auswerten
-            if aktueller_puls is None:
-                aktuelle_Zone = "Keine Zone"
-                Z_Keine_Zone += delta_t
-                GesamtZonen += delta_t
+            # 2. Pausen, Datenlücken, fehlenden Puls und Zonen trennen
+            ist_datenluecke = delta_t > self.PAUSEN_GRENZE_SEKUNDEN
+            ist_standzeit = (ist_in_bewegung is False)
+
+            if self.nur_bewegungszeit and (ist_datenluecke or ist_standzeit):
+                kategorie = "Pause / Datenlücke"
+                zeiten_sekunden[kategorie] += delta_t
+            elif aktueller_puls is None:
+                kategorie = "Fehlender Puls"
+                zeiten_sekunden[kategorie] += delta_t
+                bewegungs_zeit += delta_t
             else:
-                # Zone über das austauschbare Modell bestimmen
-                aktuelle_Zone = self.zonen_modell.bestimme_zone(float(aktueller_puls))
+                kategorie = self.zonen_modell.bestimme_zone(float(aktueller_puls))
+                zeiten_sekunden[kategorie] += delta_t
+                bewegungs_zeit += delta_t
 
-                # Pausenbehandlung bei Lücken > PAUSEN_GRENZE_SEKUNDEN
-                if delta_t > self.PAUSEN_GRENZE_SEKUNDEN:
-                    aktive_zeit = 1.0
-                    pausen_zeit = delta_t - 1.0
-                    Z_Keine_Zone += pausen_zeit
-                else:
-                    aktive_zeit = delta_t
+            gesamt_zeit += delta_t
 
-                # Aktive Zeit auf die passende Zone addieren
-                if aktuelle_Zone == "Zone 1":
-                    Z_Zone_1 += aktive_zeit
-                elif aktuelle_Zone == "Zone 2":
-                    Z_Zone_2 += aktive_zeit
-                elif aktuelle_Zone == "Zone 3":
-                    Z_Zone_3 += aktive_zeit
-                elif aktuelle_Zone == "Zone 4":
-                    Z_Zone_4 += aktive_zeit
-                elif aktuelle_Zone == "Zone 5":
-                    Z_Zone_5 += aktive_zeit
-                else:
-                    Z_Keine_Zone += aktive_zeit
-
-                GesamtZonen += delta_t
-
-            # Messpunkt mit Zeitbezug speichern
             Aktuelle_Zone_Auswertung.append({
                 "elapsed_seconds": aktuelle_zeit,
                 "heartrate_bpm": aktueller_puls,
-                "zone": aktuelle_Zone,
+                "moving": ist_in_bewegung,
+                "zone": kategorie,
             })
 
-            x += 1
-
         # 3. Prozentuale Verteilung berechnen
-        if GesamtZonen > 0:
-            Prozent_Zone_1 = round((Z_Zone_1 / GesamtZonen) * 100, 2)
-            Prozent_Zone_2 = round((Z_Zone_2 / GesamtZonen) * 100, 2)
-            Prozent_Zone_3 = round((Z_Zone_3 / GesamtZonen) * 100, 2)
-            Prozent_Zone_4 = round((Z_Zone_4 / GesamtZonen) * 100, 2)
-            Prozent_Zone_5 = round((Z_Zone_5 / GesamtZonen) * 100, 2)
-            Prozent_Keine_Zone = round((Z_Keine_Zone / GesamtZonen) * 100, 2)
+        bezugs_zeit = bewegungs_zeit if self.nur_bewegungszeit else gesamt_zeit
+        prozentuale_verteilung: dict[str, float] = {}
+
+        for schluessel, sekunden in zeiten_sekunden.items():
+            if self.nur_bewegungszeit and schluessel == "Pause / Datenlücke":
+                prozentuale_verteilung[schluessel] = 0.0
+            elif bezugs_zeit > 0:
+                prozentuale_verteilung[schluessel] = round((sekunden / bezugs_zeit) * 100, 2)
+            else:
+                prozentuale_verteilung[schluessel] = 0.0
+
+        # 4. HFmax-Metadaten abrufen und Ergebnis zurückgeben
+        verwendete_hfmax, hfmax_ist_standard = self.zonen_modell.hole_hfmax_info()
 
         return ZonenErgebnis(
             Grenzen_der_Zonen=self.zonen_modell.hole_grenzen(),
             Aktuelle_Zone_Auswertung=Aktuelle_Zone_Auswertung,
-            Dauer_pro_Zone_Sekunden={
-                "Zone 1": round(Z_Zone_1, 2),
-                "Zone 2": round(Z_Zone_2, 2),
-                "Zone 3": round(Z_Zone_3, 2),
-                "Zone 4": round(Z_Zone_4, 2),
-                "Zone 5": round(Z_Zone_5, 2),
-                "Keine Zone": round(Z_Keine_Zone, 2),
-            },
-            Prozentuale_Verteilung={
-                "Zone 1": Prozent_Zone_1,
-                "Zone 2": Prozent_Zone_2,
-                "Zone 3": Prozent_Zone_3,
-                "Zone 4": Prozent_Zone_4,
-                "Zone 5": Prozent_Zone_5,
-                "Keine Zone": Prozent_Keine_Zone,
-            },
+            Dauer_pro_Zone_Sekunden={k: round(v, 2) for k, v in zeiten_sekunden.items()},
+            Prozentuale_Verteilung=prozentuale_verteilung,
+            Verwendete_HFmax=verwendete_hfmax,
+            HFmax_Ist_Standard=hfmax_ist_standard,
+            Bewegungszeit_Sekunden=round(bewegungs_zeit, 2),
+            Gesamtzeit_Sekunden=round(gesamt_zeit, 2),
         )
 
+# --- 5. Schnittstellenfunktion für das Frontend (an interface.py angebunden) ---
 
+def analysiere_bpm_zonen(
+    activity_id: int,
+    HFmaxExtern: int | float | None = None,
+    zonen_modell: ZonenModell | None = None,
+    PAUSEN_GRENZE_SEKUNDEN: float = 10.0,
+    nur_bewegungszeit: bool = True,
+) -> ZonenErgebnis:
+    """
+    Schnittstelle für das Frontend:
+    Greift auf die gemeinsame Instanz `daten` aus `interface.py` zu,
+    lädt bei Bedarf die Messpunkte per Lazy Loading nach und führt die
+    Herzfrequenz-Zonenanalyse auf demselben Aktivitätsobjekt durch.
+    """
+    # 1. Gemeinsames Aktivitätsobjekt über die Aktivitäts-ID holen
+    aktivitaet = daten.aktivitaet(activity_id)
+
+    # 2. Messpunkte bei Bedarf nachladen (werden von `daten` direkt in `aktivitaet.messpunkte` abgelegt)
+    if not getattr(aktivitaet, "messpunkte", None):
+        daten.messpunkte(activity_id)
+
+    # 3. Analyse auf genau diesem Aktivitätsobjekt ausführen
+    analyse = HerzfrequenzAnalyse(
+        aktivitaet=aktivitaet,
+        HFmaxExtern=HFmaxExtern,
+        zonen_modell=zonen_modell,
+        PAUSEN_GRENZE_SEKUNDEN=PAUSEN_GRENZE_SEKUNDEN,
+        nur_bewegungszeit=nur_bewegungszeit,
+    )
+    return analyse.auswerten()
 

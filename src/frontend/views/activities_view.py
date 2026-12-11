@@ -1,30 +1,23 @@
 # =====================================================
 #   Autor:                 Matthias
-#   Erstellungsdatum:      10.12.2026
+#   Erstellungsdatum:      11.12.2026
 #   Zuletzt bearbeitet:    11.12.2026
-#   Beschreibung:          Frontend Entwurf -> wird danach in div .py aufgeteilt
-#   Datei:                 visual.py
-# =====================================================
-
+#   Beschreibung:          Seite "Aktivitäten": links die Liste der
+#                          Aktivitäten als Karten, rechts die Details
+#                          der ausgewählten Aktivität.
+#   Datei:                 activities_view.py
+# =====================================================  
 
 import streamlit as st
 
-
-
-
-from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
+from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaet_mit_messpunkten
 from src.frontend.components.activity_card import ActivityCard
 from src.frontend.components.activity_details import ActivityDetails
 from src.frontend.state.activity_feed import ActivityFeed
 
 
+def show_activities_view() -> None:
 
-
-
-
-if __name__ == "__main__":
-
-    st.set_page_config(layout="wide") #later in app.py
     st.title("🏃 Strava Aktivitäten")
     left, right = st.columns([1, 2]) 
 
@@ -33,7 +26,7 @@ if __name__ == "__main__":
         st.session_state.feed.load_more()
 
     feed: ActivityFeed = st.session_state.feed
-    
+
     with left:
 
         for activity in feed.activities:

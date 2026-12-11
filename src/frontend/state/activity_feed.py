@@ -10,7 +10,7 @@
 
 
 from src.Backend.modelle.datenmodell import Aktivitaet
-from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaeten
+from src.Backend.schnittstelle.interface import daten
 
 
 
@@ -23,7 +23,7 @@ class ActivityFeed():
         self.selected: Aktivitaet | None = None
 
     def load_more(self):
-        new_activities, next_offset, has_more = lade_aktivitaeten(offset=self.next_offset,limit=self.page_size)
+        new_activities, next_offset, has_more = daten.aktivitaeten(offset=self.next_offset,limit=self.page_size)
 
         self.activities.extend(new_activities)
         self.next_offset = next_offset

@@ -11,6 +11,7 @@
 import streamlit as st
 
 from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaet_mit_messpunkten
+from src.Backend.schnittstelle.interface import daten
 from src.frontend.components.activity_card import ActivityCard
 from src.frontend.components.activity_details import ActivityDetails
 from src.frontend.state.activity_feed import ActivityFeed
@@ -35,9 +36,10 @@ def show_activities_view() -> None:
 
             if card.render():  
 
-                lade_aktivitaet_mit_messpunkten(activity) #no return. working directly on the objekt
+                daten.aktivitaet(activity.activity_id, mit_details=True)
+                daten.messpunkte(activity.activity_id)
                 feed.selected = activity
-
+                
         if feed.has_more:
             st.button("Weitere Aktivitäten laden",on_click=feed.load_more,type="primary",width="stretch")
 

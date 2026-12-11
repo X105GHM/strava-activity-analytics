@@ -27,8 +27,8 @@ from datetime import datetime, timedelta, timezone
 from math import isfinite
 from typing import Iterable, Protocol, Sequence
 
-from .datenmodell import Aktivitaet, Messpunkt
-from .interface import daten
+from ..modelle.datenmodell import Aktivitaet, Messpunkt
+from ..schnittstelle.interface import daten
 
 
 # =========================================================

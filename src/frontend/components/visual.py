@@ -1,7 +1,7 @@
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      10.12.2026
-#   Zuletzt bearbeitet:    10.12.2026
+#   Zuletzt bearbeitet:    11.12.2026
 #   Beschreibung:          Frontend Entwurf -> wird danach in div .py aufgeteilt
 #   Datei:                 visual.py
 # =====================================================
@@ -15,62 +15,10 @@ import plotly.express as px
 from src.Backend.modelle.datenmodell import Aktivitaet, LandAktivitaet, LaufAktivitaet, RadAktivitaet, SchwimmAktivitaet
 from src.Backend.datenzugriff.aktivitaeten_service import lade_aktivitaeten, lade_aktivitaet_mit_messpunkten
 from src.Backend.helper.einheiten import formatiere_pace, m_s_in_km_h, formatiere_dauer, meter_in_kilometer
-from src.frontend.components.felddefinitionen import FELDER, feldtitel
+from src.frontend.config.felddefinitionen import FELDER, feldtitel
+from src.frontend.config.display_config import DisplayConfig
 from dataclasses import dataclass
 from abc import ABC,abstractmethod
-
-
-
-@dataclass(frozen=True,kw_only=True)
-class SportStyle:
-    name: str
-    icon: str
-    color: str
-
-@dataclass(frozen=True,kw_only=True)
-class MetricStyle:
-    emoji: str
-    color: str
-
-
-class DisplayConfig:
-    SPORTS = {
-        "Run": SportStyle(name="Laufen", icon="🏃", color="orange"),
-        "Ride": SportStyle(name="Fahrradfahren", icon="🚴", color="green"),
-        "Swim": SportStyle(name="Schwimmen", icon="🏊", color="blue"),
-        "Hike": SportStyle(name="Wandern", icon="🥾", color="violet"),
-        "Walk": SportStyle(name="Gehen", icon="🚶", color="gray"),
-    }
-    DEFAULT_SPORT = SportStyle(name="Sonstiges", icon="🏅", color="gray")
-
-    METRICS = {
-        "watts": MetricStyle(emoji="🟠", color="orange"),
-        "heartrate_bpm": MetricStyle(emoji="🔴", color="red"),
-        "cadence": MetricStyle(emoji="🟣", color="purple"),
-        "speed_m_s": MetricStyle(emoji="🔵", color="dodgerblue"),
-        "altitude_m": MetricStyle(emoji="⚪", color="gray"),
-        "temperature_c": MetricStyle(emoji="🟢", color="green"),
-    }
-    DEFAULT_METRIC = MetricStyle(emoji="⚫", color="black")
-
-    WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
-
-    @staticmethod
-    def sport(sport_type: str) -> SportStyle:
-        return DisplayConfig.SPORTS.get(sport_type, DisplayConfig.DEFAULT_SPORT)
-
-    @staticmethod
-    def metric(column: str)->MetricStyle:
-        return DisplayConfig.METRICS.get(column, DisplayConfig.DEFAULT_METRIC)
-
-    @staticmethod
-    def name(column: str)->str:
-        return FELDER.get(column, (column, None))[0] #erstes Element - deutscher Name
-
-    @staticmethod
-    def pill_label(column:str)->str:
-        return f"{DisplayConfig.metric(column).emoji}{DisplayConfig.name(column)}"
-
 
 
 class ActivityCard():

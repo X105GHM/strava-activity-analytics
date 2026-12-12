@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
 
+from ..schnittstelle.interface import daten
+
 
 # --- 1. Schlanke Schnittstellen (Interface Segregation) ---
 

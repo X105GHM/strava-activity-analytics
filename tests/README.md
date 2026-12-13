@@ -1,31 +1,15 @@
 # Unit-Tests für die Einheitenhelper
 
-Die Tests prüfen ausschließlich `src/Backend/helper/einheiten.py`. Sie laufen ohne API-Zugang, Aktivitätsdaten oder Frontend. Aufrufe mit bekannten Ein- und Ausgaben prüfen die Ergebnisse. Coverage zeigt, welche Anweisungen und Verzweigungen dabei ausgeführt wurden.
+Die [Pytest-Tests](test_einheiten.py) prüfen die Umrechnungen und Anzeigeformate in [einheiten.py](../src/Backend/helper/einheiten.py). Sie vergleichen Ergebnisse mit erwarteten Werten, etwa beim Runden von 59,5 Sekunden auf `00:01:00`. Außerdem prüfen sie den Umgang mit fehlenden und ungültigen Eingaben.
 
-## Lokal ausführen
+## Coverage
 
-Im Projektstamm mit Python 3.12 unter Windows (PowerShell):
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest
-```
-
-Unter Linux und macOS lautet der Interpreterpfad nach dem Anlegen der Umgebung `.venv/bin/python`. Pytest sammelt durch `pytest.ini` die Tests in `tests/`. Der Terminalbericht zeigt Anweisungen, Verzweigungen und fehlende Abdeckung für das Einheitenmodul.
-
-Für den interaktiven HTML-Bericht den Testlauf um eine Option ergänzen und anschließend `htmlcov/index.html` im Browser öffnen:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest --cov-report=html
-```
+Die [Pytest-Konfiguration](../pytest.ini) begrenzt die Coverage-Messung auf das Einheitenmodul. Der Terminalbericht zeigt, welche Anweisungen und Verzweigungen beim Testlauf ausgeführt wurden. Im optionalen HTML-Bericht lassen sich diese Stellen direkt im Quelltext ansehen.
 
 ## Bekannte Fehler
 
-Sowohl `kilometer_in_meter("2")` als auch `kilowatt_in_watt("2")` liefern einen String aus 1000 Zweien. Beide Funktionen multiplizieren den Eingabewert mit der Ganzzahl 1000. Python interpretiert diese Operation bei Strings als Wiederholung.
-
-Die Tests erwarten für beide Aufrufe einen `TypeError`. Pytest meldet sie aktuell als `XFAIL`. Die Markierung gilt nur für diese beiden Testfälle. Sobald eine Funktion den erwarteten Fehler auslöst, meldet Pytest durch `strict=True` ein unerwartetes Bestehen und der Lauf schlägt fehl. Dann kann die Markierung für den behobenen Fall entfernt werden.
+`kilometer_in_meter("2")` und `kilowatt_in_watt("2")` liefern jeweils einen String aus 1000 Zweien. Python interpretiert die Multiplikation eines Strings mit der Ganzzahl 1000 als Wiederholung. Die Tests erwarten hier einen `TypeError`. Pytest kennzeichnet die beiden bekannten Abweichungen als `XFAIL`. Sobald eine Funktion den erwarteten Fehler auslöst, macht `strict=True` die überholte Markierung im Testergebnis sichtbar.
 
 ## GitHub Actions
 
-[Der Workflow](../.github/workflows/einheiten-tests.yml) installiert bei Pushes und Pull Requests unter Ubuntu mit Python 3.12 die Testabhängigkeiten und startet denselben Befehl `python -m pytest`. Testergebnisse und Branch Coverage stehen im Protokoll des Schritts „Tests mit Branch Coverage ausführen“.
+[Der Workflow](../.github/workflows/einheiten-tests.yml) führt dieselben Tests bei Pushes und Pull Requests mit Python 3.12 auf Ubuntu, Windows und macOS aus. Jedes Betriebssystem erhält ein eigenes Testergebnis mit Branch Coverage. So zeigt ein Pull Request, ob die Umrechnungen und Formatierungen auf allen drei Plattformen die erwarteten Ergebnisse liefern.

@@ -7,6 +7,7 @@ Self-hosted training analytics platform for Strava activity data, sensor streams
 Die App liest Aktivitätsdaten über eine API aus der Strava-App ein, sie wertet diese im Backend mit einem objektorientierten Datenmodell aus und stellt sie der Benutzer-Oberfläche (Streamlit) zur Verfügung.
 - **Version, Team, Maintainer, Tags:** siehe [`src/application.py`](src/application.py)
 - **Anzeige in der App:** dieselben Informatione werden als Fußnote in der Streamlit-Oberfläche geploted
+- **Unit-Tests und CI:** [Testumfang, Coverage und GitHub Actions](tests/README.md)
 - **API-Anbindung:** siehe [`REST_API.md`](REST_API.md)
 
 ## Installation

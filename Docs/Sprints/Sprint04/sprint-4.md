@@ -37,7 +37,7 @@ Dennoch soll der Code auf die SOLID-Kriterien überprüft werden.
 **Ziel erreicht?** Größtenteils
 
 - **Fertig:** #91, #98, #100, #102, #105, #106, #110, #111, #114
-- **Zurück ins Backlog:** #53, #54, #76, #81, #87, #88, #89, #97, #101, #103, #104, #107, #108, #115
+- **Zurück ins Backlog:** #53, #54, #76, #81, #87, #88, #89, #97, #101, #103, #104, #107, #108
 
 ### Feedback
 #### Ergebnis

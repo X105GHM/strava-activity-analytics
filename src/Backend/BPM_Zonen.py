@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
+from .interface import daten
 
 
 # --- 1. Schlanke Schnittstellen (Interface Segregation) ---
@@ -156,17 +157,23 @@ class HerzfrequenzAnalyse:
     def auswerten(self) -> ZonenErgebnis:
         """
         Wertet alle Messpunkte der Aktivität zeitgewichtet über 'elapsed_seconds' aus.
+
+        Zehn-Sekunden-Regel & Zeitmessung:   Dokumentation der 10-Sekunden-Regel ergänzt
+        - Ein Messpunktabstand bis einschließlich PAUSEN_GRENZE_SEKUNDEN (Standard: 10 s)
+          wird regulär bewertet. Ein Abstand strikt größer als 10 s (delta_t > 10.0) gilt
+          vollständig als Datenlücke – selbst wenn moving=True gesetzt ist.
+        - Gesamtzeit_Sekunden und Bewegungszeit_Sekunden werden unabhängig vom Modus
+          'nur_bewegungszeit' berechnet. 'nur_bewegungszeit' steuert ausschließlich, ob
+          Pausen/Datenlücken aus den Pulszonen herausgehalten werden und welche Zeit als
+          100-%-Basis für die Prozentverteilung dient.
         """
+        grenzen_der_zonen = self.zonen_modell.hole_grenzen()
         zeiten_sekunden: dict[str, float] = {
-            "Zone 1": 0.0,
-            "Zone 2": 0.0,
-            "Zone 3": 0.0,
-            "Zone 4": 0.0,
-            "Zone 5": 0.0,
-            "Keine Zone": 0.0,
-            "Fehlender Puls": 0.0,
-            "Pause / Datenlücke": 0.0,
+            zonen_name: 0.0 for zonen_name in grenzen_der_zonen
         }
+        zeiten_sekunden["Keine Zone"] = 0.0
+        zeiten_sekunden["Fehlender Puls"] = 0.0
+        zeiten_sekunden["Pause / Datenlücke"] = 0.0
 
         gesamt_zeit = 0.0
         bewegungs_zeit = 0.0
@@ -193,20 +200,25 @@ class HerzfrequenzAnalyse:
             # 2. Pausen, Datenlücken, fehlenden Puls und Zonen trennen
             ist_datenluecke = delta_t > self.PAUSEN_GRENZE_SEKUNDEN
             ist_standzeit = (ist_in_bewegung is False)
+            ist_pause_oder_luecke = ist_datenluecke or ist_standzeit
 
-            if self.nur_bewegungszeit and (ist_datenluecke or ist_standzeit):
+            gesamt_zeit += delta_t  
+            if not ist_pause_oder_luecke:  
+                bewegungs_zeit += delta_t
+
+            # 3. Zuordnung der Zone
+            if self.nur_bewegungszeit and ist_pause_oder_luecke:
                 kategorie = "Pause / Datenlücke"
                 zeiten_sekunden[kategorie] += delta_t
             elif aktueller_puls is None:
                 kategorie = "Fehlender Puls"
                 zeiten_sekunden[kategorie] += delta_t
-                bewegungs_zeit += delta_t
             else:
                 kategorie = self.zonen_modell.bestimme_zone(float(aktueller_puls))
+                
+                if kategorie not in zeiten_sekunden:
+                    zeiten_sekunden[kategorie] = 0.0
                 zeiten_sekunden[kategorie] += delta_t
-                bewegungs_zeit += delta_t
-
-            gesamt_zeit += delta_t
 
             Aktuelle_Zone_Auswertung.append({
                 "elapsed_seconds": aktuelle_zeit,
@@ -215,7 +227,7 @@ class HerzfrequenzAnalyse:
                 "zone": kategorie,
             })
 
-        # 3. Prozentuale Verteilung berechnen
+        # 4. Prozentuale Verteilung berechnen
         bezugs_zeit = bewegungs_zeit if self.nur_bewegungszeit else gesamt_zeit
         prozentuale_verteilung: dict[str, float] = {}
 
@@ -227,11 +239,11 @@ class HerzfrequenzAnalyse:
             else:
                 prozentuale_verteilung[schluessel] = 0.0
 
-        # 4. HFmax-Metadaten abrufen und Ergebnis zurückgeben
+        # 5. HFmax-Metadaten abrufen und Ergebnis zurückgeben
         verwendete_hfmax, hfmax_ist_standard = self.zonen_modell.hole_hfmax_info()
 
         return ZonenErgebnis(
-            Grenzen_der_Zonen=self.zonen_modell.hole_grenzen(),
+            Grenzen_der_Zonen=grenzen_der_zonen,  
             Aktuelle_Zone_Auswertung=Aktuelle_Zone_Auswertung,
             Dauer_pro_Zone_Sekunden={k: round(v, 2) for k, v in zeiten_sekunden.items()},
             Prozentuale_Verteilung=prozentuale_verteilung,

@@ -1,3 +1,5 @@
+"""Prüft das Datenmodell anhand der lokalen CSV-Aktivitäten."""
+
 # =====================================================
 #   Autor:                 Danilo
 #   Erstellungsdatum:      03.11.2026
@@ -12,17 +14,20 @@ from dataclasses import MISSING, fields
 from datetime import datetime
 from math import isclose, isfinite
 from pathlib import Path
+from types import NoneType
 from typing import get_args, get_type_hints
-
 
 projekt_ordner = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(projekt_ordner))
 
-from src.Backend.datenmodell import (
-    LaufAktivitaet, LaufMesspunkt, RadAktivitaet, RadMesspunkt,
-    SchwimmAktivitaet, SchwimmMesspunkt,
+from src.Backend.modelle.datenmodell import (  # pylint: disable=wrong-import-position
+    LaufAktivitaet,
+    LaufMesspunkt,
+    RadAktivitaet,
+    RadMesspunkt,
+    SchwimmAktivitaet,
+    SchwimmMesspunkt,
 )
-
 
 SPORTKLASSEN = {
     "Ride": (RadAktivitaet, RadMesspunkt),
@@ -31,11 +36,28 @@ SPORTKLASSEN = {
 }
 
 
+def _konvertiere_feld(typ, text, feldname):
+    if get_args(typ):
+        typ = next(t for t in get_args(typ) if t is not NoneType)
+    if typ is datetime:
+        wert = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    elif typ is bool:
+        if text.lower() not in {"true", "false"}:
+            raise ValueError(f"Ungültiger Wahrheitswert: {feldname}={text}")
+        wert = text.lower() == "true"
+    else:
+        wert = typ(text)
+    if isinstance(wert, float) and not isfinite(wert):
+        raise ValueError(f"Ungültiger Zahlenwert: {feldname}={text}")
+    return wert
+
+
 def aus_csv(klasse, zeile):
     """CSV-Werte anhand der Feldtypen des Datenmodells umwandeln."""
     zeile = dict(zeile)
     aliasnamen = {
-        "activity_id": "id", "time": "timestamp",
+        "activity_id": "id",
+        "time": "timestamp",
         "average_heartrate_bpm": "average_heartrate",
         "max_heartrate_bpm": "max_heartrate",
         "speed_m_s": "velocity_m_s",
@@ -57,24 +79,12 @@ def aus_csv(klasse, zeile):
         text = zeile.get(feld.name, "").strip()
         typ = typen[feld.name]
         if not text:
-            if type(None) in get_args(typ):
+            if NoneType in get_args(typ):
                 werte[feld.name] = None
             elif feld.default is MISSING and feld.default_factory is MISSING:
                 raise ValueError(f"Pflichtfeld fehlt: {feld.name}")
             continue
-        if get_args(typ):
-            typ = next(t for t in get_args(typ) if t is not type(None))
-        if typ is datetime:
-            wert = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        elif typ is bool:
-            if text.lower() not in {"true", "false"}:
-                raise ValueError(f"Ungültiger Wahrheitswert: {feld.name}={text}")
-            wert = text.lower() == "true"
-        else:
-            wert = typ(text)
-        if isinstance(wert, float) and not isfinite(wert):
-            raise ValueError(f"Ungültiger Zahlenwert: {feld.name}={text}")
-        werte[feld.name] = wert
+        werte[feld.name] = _konvertiere_feld(typ, text, feld.name)
     return klasse(**werte)
 
 
@@ -92,6 +102,7 @@ def csv_zeilen(name):
 
 
 def lade_aktivitaeten():
+    """Lädt die Grunddaten der Aktivitäten."""
     aktivitaeten = {}
     for pfad, nummer, zeile in csv_zeilen("activities"):
         try:
@@ -116,6 +127,7 @@ def lade_aktivitaeten():
 
 
 def pruefe_wert(name, berechnet, erwartet):
+    """Vergleicht einen berechneten Wert mit dem Referenzwert."""
     if erwartet is None:
         korrekt = berechnet is None
     else:
@@ -135,7 +147,11 @@ def pruefe_aktivitaet(aktivitaet):
     pruefe_wert("Pausenanteil", a.pause_percent, anteil)
 
     if isinstance(a, (RadAktivitaet, LaufAktivitaet)):
-        anstieg = a.total_elevation_gain_m * 1000 / a.distance_m if a.distance_m > 0 and a.total_elevation_gain_m >= 0 else None
+        anstieg = (
+            a.total_elevation_gain_m * 1000 / a.distance_m
+            if a.distance_m > 0 and a.total_elevation_gain_m >= 0
+            else None
+        )
         pruefe_wert("Höhenmeter pro Kilometer", a.elevation_gain_m_per_km, anstieg)
     if isinstance(a, RadAktivitaet):
         pruefe_wert("Durchschnitt km/h", a.average_speed_km_h, a.average_speed_m_s * 3600 / 1000)
@@ -151,10 +167,15 @@ def pruefe_aktivitaet(aktivitaet):
         else:
             strecke = 1000 if isinstance(punkt, LaufMesspunkt) else 100
             pace = strecke / (60 * punkt.speed_m_s) if punkt.moving and punkt.speed_m_s > 0 else None
-            pruefe_wert(f"Messpunkt {punkt.point_index}: Pace", punkt.pace_min_km if strecke == 1000 else punkt.pace_min_100m, pace)
+            pruefe_wert(
+                f"Messpunkt {punkt.point_index}: Pace",
+                punkt.pace_min_km if strecke == 1000 else punkt.pace_min_100m,
+                pace,
+            )
 
     abschnitte = (
-        a.kilometer_zwischenzeiten if isinstance(a, LaufAktivitaet)
+        a.kilometer_zwischenzeiten
+        if isinstance(a, LaufAktivitaet)
         else a.zwischenzeiten_100m if isinstance(a, SchwimmAktivitaet) else []
     )
     vorheriger_index = 0
@@ -170,10 +191,12 @@ def pruefe_aktivitaet(aktivitaet):
 
 
 def zahl(wert, einheit):
+    """Formatiert den Wert zusammen mit seiner Einheit."""
     return "nicht bestimmbar" if wert is None else f"{wert:.2f} {einheit}"
 
 
 def zeige_aktivitaet(a, abschnitte):
+    """Gibt Kennzahlen und Zwischenzeiten einer Aktivität aus."""
     print(f"\n{a.name} | {a.sport_type} | ID {a.activity_id}")
     print(f"  Start: {a.start_date.isoformat()} | Strecke: {a.distance_m / 1000:.2f} km")
     print(f"  Messpunkte: {len(a.messpunkte)} | Bewegung: {a.moving_time_s} s | Gesamt: {a.elapsed_time_s} s")
@@ -189,16 +212,21 @@ def zeige_aktivitaet(a, abschnitte):
     punkt = next((p for p in a.messpunkte if p.moving and p.speed_m_s > 0), None)
     if punkt is not None:
         wert, einheit = (
-            (punkt.speed_km_h, "km/h") if isinstance(punkt, RadMesspunkt)
-            else (punkt.pace_min_km, "min/km") if isinstance(punkt, LaufMesspunkt)
-            else (punkt.pace_min_100m, "min/100 m")
+            (punkt.speed_km_h, "km/h")
+            if isinstance(punkt, RadMesspunkt)
+            else (
+                (punkt.pace_min_km, "min/km")
+                if isinstance(punkt, LaufMesspunkt)
+                else (punkt.pace_min_100m, "min/100 m")
+            )
         )
         print(f"  Messpunkt {punkt.point_index}: {zahl(wert, einheit)}")
     if not isinstance(a, RadAktivitaet):
         print(f"  Vollständige Zwischenzeiten: {len(abschnitte)} (inklusive Pausen)")
         for abschnitt in abschnitte[:3]:
             pace, einheit = (
-                (abschnitt.pace_min_km, "min/km") if isinstance(a, LaufAktivitaet)
+                (abschnitt.pace_min_km, "min/km")
+                if isinstance(a, LaufAktivitaet)
                 else (abschnitt.pace_min_100m, "min/100 m")
             )
             print(f"    Abschnitt {abschnitt.section_index}: {abschnitt.elapsed_time_s:.2f} s | {zahl(pace, einheit)}")
@@ -208,6 +236,7 @@ def zeige_aktivitaet(a, abschnitte):
 
 
 def main():
+    """Lädt und überprüft die CSV-Beispielaktivitäten."""
     aktivitaeten = lade_aktivitaeten()
     if not aktivitaeten:
         raise ValueError("Keine Aktivitäten im data-Ordner vorhanden")

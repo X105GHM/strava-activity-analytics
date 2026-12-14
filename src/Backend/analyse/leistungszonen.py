@@ -30,14 +30,13 @@ from typing import Iterable, Protocol, Sequence
 from ..modelle.datenmodell import Aktivitaet, Messpunkt
 from ..schnittstelle.interface import daten
 
-
 # =========================================================
 # KONSTANTEN
 # =========================================================
 
 DEFAULT_FTP_WATTS: float = 250.0
-DEFAULT_SMOOTHING_WINDOW: int = 3   # 3-Punkte-Mittelwert gegen kurze Sensor-Peaks
-MAX_ZEITLUECKE_S: float = 15.0      # Ab > 15 s Abstand wird ein neuer Abschnitt begonnen
+DEFAULT_SMOOTHING_WINDOW: int = 3  # 3-Punkte-Mittelwert gegen kurze Sensor-Peaks
+MAX_ZEITLUECKE_S: float = 15.0  # Ab > 15 s Abstand wird ein neuer Abschnitt begonnen
 
 # Einzige Quelle fuer die 7 Coggan-Zonen: (Kuerzel, Name, oberer FTP-Faktor oder None)
 _COGGAN_ZONEN: tuple[tuple[str, str, float | None], ...] = (
@@ -55,17 +54,21 @@ _COGGAN_ZONEN: tuple[tuple[str, str, float | None], ...] = (
 # SCHNITTSTELLE FUER DATENQUELLE (DEPENDENCY INVERSION)
 # =========================================================
 
+
 class LeistungsDatenQuelle(Protocol):
     """Minimale Schnittstelle fuer das Nachladen von Aktivitaeten und Messpunkten."""
 
-    def aktivitaet(self, activity_id: int) -> Aktivitaet: ...
+    def aktivitaet(self, activity_id: int) -> Aktivitaet:
+        """Lädt die Aktivität zur angegebenen ID."""
 
-    def messpunkte(self, activity_id: int) -> Sequence[Messpunkt]: ...
+    def messpunkte(self, activity_id: int) -> Sequence[Messpunkt]:
+        """Lädt die Messpunkte zur angegebenen Aktivität."""
 
 
 # =========================================================
 # DATENMODELLE
 # =========================================================
+
 
 @dataclass(frozen=True)
 class Zonengrenze:
@@ -74,17 +77,18 @@ class Zonengrenze:
     zone: str
     name: str
     min_watts: int
-    max_watts: int | None           # None bei Z7 (nach oben offen)
+    max_watts: int | None  # None bei Z7 (nach oben offen)
 
     @property
     def text(self) -> str:
+        """Gibt den Wattbereich für die Anzeige aus."""
         if self.max_watts is None:
             return f"{self.min_watts} W+"
         return f"{self.min_watts}-{self.max_watts} W"
 
 
 @dataclass(kw_only=True)
-class Leistungszone:
+class Leistungszone:  # pylint: disable=too-many-instance-attributes
     """Ergebnis einer einzelnen Leistungszone (Z1 bis Z7) fuer das Frontend."""
 
     zone: str
@@ -98,6 +102,7 @@ class Leistungszone:
 
     @property
     def zeit_formatiert(self) -> str:
+        """Formatiert die Zeit in dieser Zone."""
         gesamt = int(round(self.sekunden))
         stunden, rest = divmod(gesamt, 3600)
         minuten, sek = divmod(rest, 60)
@@ -116,6 +121,7 @@ class LeistungszonenAuswertung:
 
     @property
     def hat_daten(self) -> bool:
+        """Gibt an, ob Zeit in mindestens einer Zone erfasst wurde."""
         return self.gesamt_sekunden > 0.0
 
     def als_tabelle(self) -> list[dict[str, object]]:
@@ -136,6 +142,7 @@ class LeistungszonenAuswertung:
 # =========================================================
 # ZONENGRENZEN & HILFSFUNKTIONEN
 # =========================================================
+
 
 def _pruefe_ftp(ftp: float) -> float:
     if isinstance(ftp, bool) or not isinstance(ftp, (int, float)):
@@ -262,6 +269,7 @@ def _hole_messpunkte(
 # KERNBERECHNUNG (SEGMENTIERUNG -> GLAETTUNG -> ZEITINTEGRATION)
 # =========================================================
 
+
 def _teile_in_segmente(messpunkte: Sequence[Messpunkt]) -> list[list[tuple[float, float]]]:
     """Gruppiert zusammenhaengende, bewegte Messpunkte in einzelne Abschnitte.
 
@@ -361,6 +369,7 @@ def _baue_auswertung(
 # OEFFENTLICHE HAUPTFUNKTIONEN
 # =========================================================
 
+
 def berechne_leistungszonen_aktivitaet(
     aktivitaet: Aktivitaet | int,
     ftp: float = DEFAULT_FTP_WATTS,
@@ -388,7 +397,8 @@ def berechne_leistungszonen_aktivitaet(
     )
 
 
-def berechne_leistungszonen_zeitraum(
+# Bestehende öffentliche Filter- und Ladeoptionen der Zeitraumabfrage.
+def berechne_leistungszonen_zeitraum(  # pylint: disable=too-many-arguments,too-many-locals
     aktivitaeten: Iterable[Aktivitaet | int],
     ftp: float = DEFAULT_FTP_WATTS,
     *,
@@ -411,9 +421,7 @@ def berechne_leistungszonen_zeitraum(
             raise ValueError("'tage' muss mindestens 1 sein.")
         start_datum = datetime.now(timezone.utc) - timedelta(days=tage)
 
-    erlaubte_sportarten = (
-        {s.strip().lower() for s in sportarten if s.strip()} if sportarten is not None else None
-    )
+    erlaubte_sportarten = {s.strip().lower() for s in sportarten if s.strip()} if sportarten is not None else None
 
     gesamt_sekunden = [0.0] * len(grenzen)
     anzahl_ausgewertet = 0
@@ -438,9 +446,7 @@ def berechne_leistungszonen_zeitraum(
                 gesamt_sekunden[i] += akt_sekunden[i]
 
     hinweis = (
-        None
-        if anzahl_ausgewertet > 0
-        else "Im gewaehlten Zeitraum wurden keine Aktivitaeten mit Wattdaten gefunden."
+        None if anzahl_ausgewertet > 0 else "Im gewaehlten Zeitraum wurden keine Aktivitaeten mit Wattdaten gefunden."
     )
 
     return _baue_auswertung(
@@ -463,4 +469,3 @@ __all__ = [
     "berechne_leistungszonen_aktivitaet",
     "berechne_leistungszonen_zeitraum",
 ]
-

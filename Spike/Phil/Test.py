@@ -1,1 +1,3 @@
-print ("Hello World")
+"""Konsolenausgabe zum Test der Python-Umgebung."""
+
+print("Hello World")

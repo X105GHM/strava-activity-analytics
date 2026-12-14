@@ -6,7 +6,7 @@
 #   Datei:                 server_client.py
 # =====================================================
 
-#Code mithilfe von ChatGPT erstellt
+# Code mithilfe von ChatGPT erstellt
 
 """
 Das Modul liefert API-Antworten als Dictionaries bzw. Listen zurueck.
@@ -14,13 +14,12 @@ Die Umwandlung in die Klassen aus datenmodell.py erfolgt spaeter in
 aktivitaeten_service.py.
 """
 
+import importlib.util
 import json
 from pathlib import Path
 from typing import Any
-import importlib.util
 
 import httpx
-
 
 # ============================================================
 # EINSTELLUNGEN
@@ -34,6 +33,7 @@ DEFAULT_TIMEOUT = 120.0
 # ============================================================
 # FEHLERKLASSEN
 # ============================================================
+
 
 class APIError(RuntimeError):
     """Fehler bei einem API-Aufruf; enthaelt bei HTTP-Fehlern Zusatzinfos."""
@@ -75,13 +75,9 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     )
 
     if not secrets_path.is_file():
-        raise FileNotFoundError(
-            f"Secrets-Datei nicht gefunden: {secrets_path}"
-        )
+        raise FileNotFoundError(f"Secrets-Datei nicht gefunden: {secrets_path}")
 
-    spec = importlib.util.spec_from_file_location(
-        "api_secrets", secrets_path
-    )
+    spec = importlib.util.spec_from_file_location("api_secrets", secrets_path)
 
     if spec is None or spec.loader is None:
         raise ImportError("Secrets-Datei konnte nicht geladen werden.")
@@ -89,11 +85,7 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     secrets = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(secrets)
 
-    return {
-        "base_url": secrets.API_BASE_URL,
-        "api_key": secrets.API_TOKEN
-    }
-
+    return {"base_url": secrets.API_BASE_URL, "api_key": secrets.API_TOKEN}
 
 
 def _request_json(
@@ -166,6 +158,7 @@ def _extract_activities(data: Any) -> list[dict[str, Any]]:
 # ============================================================
 # OEFFENTLICHE API-FUNKTIONEN
 # ============================================================
+
 
 def get_next_activities(
     offset: int = 0,

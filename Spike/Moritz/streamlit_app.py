@@ -1,18 +1,17 @@
+"""Streamlit-Prototyp zur Auswahl und Analyse einzelner Aktivitäten."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from math import isfinite
-from typing import Any, Callable
 
 import pandas as pd
 import streamlit as st
 
-from src.Backend.aktivitaeten_service import (
-    lade_aktivitaeten,
+from src.Backend.datenzugriff.aktivitaeten_service import (
     lade_aktivitaet_mit_messpunkten,
+    lade_aktivitaeten,
 )
-
 
 # =========================================================
 # KONFIGURATION
@@ -20,10 +19,7 @@ from src.Backend.aktivitaeten_service import (
 
 PAGE_SIZE = 25
 
-st.set_page_config(
-    page_title="Strava Aktivitäten",
-    layout="wide"
-)
+st.set_page_config(page_title="Strava Aktivitäten", layout="wide")
 
 st.title("🏃 Strava Aktivitäten")
 st.caption("Aktivitäten laden, auswählen und Messdaten visualisieren.")
@@ -53,7 +49,10 @@ if "detail_cache" not in st.session_state:
 # HILFSFUNKTIONEN
 # =========================================================
 
+
+# Die drei UI-Fehlergrenzen zeigen auch unerwartete Fehler direkt in Streamlit an.
 def format_duration(seconds):
+    """Formatiert eine Dauer für die Aktivitätsübersicht."""
     if seconds is None:
         return "–"
 
@@ -68,6 +67,7 @@ def format_duration(seconds):
 
 
 def format_date(value):
+    """Formatiert den Zeitpunkt für die Detailansicht."""
     if value is None:
         return "–"
 
@@ -78,6 +78,7 @@ def format_date(value):
 
 
 def safe_number(value):
+    """Liefert einen endlichen Zahlenwert für das Diagramm."""
     if value is None or isinstance(value, bool):
         return None
 
@@ -92,14 +93,12 @@ def safe_number(value):
 # AKTIVITÄTEN LADEN
 # =========================================================
 
-def load_first_page():
 
+def load_first_page():
+    """Initialisiert die Aktivitätsliste mit der ersten Seite."""
     with st.spinner("Lade erste 25 Aktivitäten ..."):
 
-        activities, next_offset, has_more = lade_aktivitaeten(
-            offset=0,
-            limit=PAGE_SIZE
-        )
+        activities, next_offset, has_more = lade_aktivitaeten(offset=0, limit=PAGE_SIZE)
 
     st.session_state.activities = list(activities or [])
     st.session_state.next_offset = next_offset
@@ -107,13 +106,10 @@ def load_first_page():
 
 
 def load_more_activities():
-
+    """Hängt die nächste Seite an den Sitzungszustand an."""
     with st.spinner("Lade weitere Aktivitäten ..."):
 
-        activities, next_offset, has_more = lade_aktivitaeten(
-            offset=st.session_state.next_offset,
-            limit=PAGE_SIZE
-        )
+        activities, next_offset, has_more = lade_aktivitaeten(offset=st.session_state.next_offset, limit=PAGE_SIZE)
 
     st.session_state.activities.extend(activities or [])
     st.session_state.next_offset = next_offset
@@ -124,8 +120,9 @@ def load_more_activities():
 # DETAILS UND STREAMS LADEN
 # =========================================================
 
-def select_activity(activity):
 
+def select_activity(activity):
+    """Lädt die Details und merkt sich die ausgewählte Aktivität."""
     activity_id = activity.activity_id
 
     # Bereits geladene Streams wiederverwenden
@@ -135,9 +132,7 @@ def select_activity(activity):
 
     with st.spinner("Lade Aktivitätsdetails und Messpunkte ..."):
 
-        detailed_activity = lade_aktivitaet_mit_messpunkten(
-            activity
-        )
+        detailed_activity = lade_aktivitaet_mit_messpunkten(activity)
 
     st.session_state.detail_cache[activity_id] = detailed_activity
     st.session_state.selected_id = activity_id
@@ -147,27 +142,21 @@ def select_activity(activity):
 # DIAGRAMME
 # =========================================================
 
-def create_chart(points, attribute, factor=1.0):
 
+def create_chart(points, attribute, factor=1.0):
+    """Erzeugt Diagrammdaten aus Zeitstempeln und Messwerten."""
     rows = []
 
     for point in points:
 
-        time = safe_number(
-            getattr(point, "elapsed_seconds", None)
-        )
+        time = safe_number(getattr(point, "elapsed_seconds", None))
 
-        value = safe_number(
-            getattr(point, attribute, None)
-        )
+        value = safe_number(getattr(point, attribute, None))
 
         if time is None or value is None:
             continue
 
-        rows.append({
-            "Zeit (min)": time / 60,
-            "Wert": value * factor
-        })
+        rows.append({"Zeit (min)": time / 60, "Wert": value * factor})
 
     if not rows:
         return None
@@ -178,7 +167,7 @@ def create_chart(points, attribute, factor=1.0):
 
 
 def show_chart(points, title, attribute, unit, factor=1.0):
-
+    """Zeigt den zeitlichen Verlauf einer Messgröße."""
     df = create_chart(points, attribute, factor)
 
     if df is None:
@@ -191,32 +180,20 @@ def show_chart(points, title, attribute, unit, factor=1.0):
 
 
 def show_activity_details(activity):
-
+    """Zeigt Kennzahlen und Messreihen der gewählten Aktivität."""
     st.divider()
 
     st.subheader("📊 Aktivitätsdetails")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric(
-        "Distanz",
-        f"{activity.distance_m / 1000:.2f} km"
-    )
+    col1.metric("Distanz", f"{activity.distance_m / 1000:.2f} km")
 
-    col2.metric(
-        "Bewegungszeit",
-        format_duration(activity.moving_time_s)
-    )
+    col2.metric("Bewegungszeit", format_duration(activity.moving_time_s))
 
-    col3.metric(
-        "Höhenmeter",
-        f"{activity.total_elevation_gain_m:.0f} m"
-    )
+    col3.metric("Höhenmeter", f"{activity.total_elevation_gain_m:.0f} m")
 
-    col4.metric(
-        "Ø Geschwindigkeit",
-        f"{activity.average_speed_m_s * 3.6:.1f} km/h"
-    )
+    col4.metric("Ø Geschwindigkeit", f"{activity.average_speed_m_s * 3.6:.1f} km/h")
 
     points = list(activity.messpunkte or [])
 
@@ -229,12 +206,7 @@ def show_activity_details(activity):
     st.subheader("Messdaten")
 
     # Herzfrequenz
-    show_chart(
-        points,
-        "Herzfrequenz",
-        "heartrate_bpm",
-        "bpm"
-    )
+    show_chart(points, "Herzfrequenz", "heartrate_bpm", "bpm")
 
     # Leistung
     power_data = []
@@ -247,15 +219,10 @@ def show_activity_details(activity):
             watts = getattr(point, "watts_calc", None)
 
         power = safe_number(watts)
-        time = safe_number(
-            getattr(point, "elapsed_seconds", None)
-        )
+        time = safe_number(getattr(point, "elapsed_seconds", None))
 
         if power is not None and time is not None:
-            power_data.append({
-                "Zeit (min)": time / 60,
-                "Leistung (W)": power
-            })
+            power_data.append({"Zeit (min)": time / 60, "Leistung (W)": power})
 
     if power_data:
         power_df = pd.DataFrame(power_data)
@@ -266,58 +233,21 @@ def show_activity_details(activity):
         st.line_chart(power_df, height=250)
 
     # Geschwindigkeit
-    show_chart(
-        points,
-        "Geschwindigkeit",
-        "speed_m_s",
-        "km/h",
-        factor=3.6
-    )
+    show_chart(points, "Geschwindigkeit", "speed_m_s", "km/h", factor=3.6)
 
     # Temperatur
-    show_chart(
-        points,
-        "Temperatur",
-        "°C"
-    ) if False else None
 
-    show_chart(
-        points,
-        "Temperatur",
-        "temperature_c",
-        "°C"
-    )
+    show_chart(points, "Temperatur", "temperature_c", "°C")
 
     # Höhe
-    show_chart(
-        points,
-        "Höhe",
-        "altitude_m",
-        "m"
-    )
+    show_chart(points, "Höhe", "altitude_m", "m")
 
     # Kadenz
-    show_chart(
-        points,
-        "Kadenz",
-        "rpm"
-    ) if False else None
 
-    show_chart(
-        points,
-        "Kadenz",
-        "cadence",
-        "rpm"
-    )
+    show_chart(points, "Kadenz", "cadence", "rpm")
 
     # Distanz
-    show_chart(
-        points,
-        "Distanz",
-        "distance_m",
-        "km",
-        factor=0.001
-    )
+    show_chart(points, "Distanz", "distance_m", "km", factor=0.001)
 
 
 # =========================================================
@@ -329,7 +259,7 @@ if not st.session_state.activities:
     try:
         load_first_page()
 
-    except Exception as exc:
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         st.error("Fehler beim Laden der Aktivitäten.")
         st.exception(exc)
         st.stop()
@@ -339,13 +269,9 @@ if not st.session_state.activities:
 # AKTIVITÄTSLISTE
 # =========================================================
 
-st.subheader(
-    f"Meine Aktivitäten ({len(st.session_state.activities)})"
-)
+st.subheader(f"Meine Aktivitäten ({len(st.session_state.activities)})")
 
-st.caption(
-    "Klicke auf eine Aktivität, um ihre Details und Messdaten zu öffnen."
-)
+st.caption("Klicke auf eine Aktivität, um ihre Details und Messdaten zu öffnen.")
 
 # Tabellenkopf
 
@@ -360,21 +286,17 @@ header[4].markdown("**Details**")
 
 # Alle geladenen Aktivitäten anzeigen
 
-for index, activity in enumerate(st.session_state.activities):
+for index, listed_activity in enumerate(st.session_state.activities):
 
-    activity_id = activity.activity_id
+    selected_activity_id = listed_activity.activity_id
 
-    name = activity.name or "Unbenannte Aktivität"
+    name = listed_activity.name or "Unbenannte Aktivität"
 
-    date = format_date(activity.start_date)
+    date = format_date(listed_activity.start_date)
 
-    distance = (
-        f"{activity.distance_m / 1000:.2f} km"
-        if activity.distance_m is not None
-        else "–"
-    )
+    distance = f"{listed_activity.distance_m / 1000:.2f} km" if listed_activity.distance_m is not None else "–"
 
-    duration = format_duration(activity.moving_time_s)
+    duration = format_duration(listed_activity.moving_time_s)
 
     columns = st.columns([3.5, 2, 1.3, 1.3, 1.5])
 
@@ -383,27 +305,21 @@ for index, activity in enumerate(st.session_state.activities):
     columns[2].write(distance)
     columns[3].write(duration)
 
-    is_selected = st.session_state.selected_id == activity_id
+    is_selected = st.session_state.selected_id == selected_activity_id
 
     button_label = "Schließen ▲" if is_selected else "Ansehen ▼"
 
-    if columns[4].button(
-        button_label,
-        key=f"activity_{activity_id}",
-        use_container_width=True
-    ):
+    if columns[4].button(button_label, key=f"activity_{selected_activity_id}", use_container_width=True):
 
         if is_selected:
             st.session_state.selected_id = None
 
         else:
             try:
-                select_activity(activity)
+                select_activity(listed_activity)
 
-            except Exception as exc:
-                st.error(
-                    f"Fehler beim Laden von {name}"
-                )
+            except Exception as exc:  # pylint: disable=broad-exception-caught
+                st.error(f"Fehler beim Laden von {name}")
                 st.exception(exc)
 
         st.rerun()
@@ -412,15 +328,13 @@ for index, activity in enumerate(st.session_state.activities):
 
     if is_selected:
 
-        detailed_activity = st.session_state.detail_cache.get(
-            activity_id
-        )
+        selected_details = st.session_state.detail_cache.get(selected_activity_id)
 
-        if detailed_activity is not None:
+        if selected_details is not None:
 
             st.markdown(f"### {name}")
 
-            show_activity_details(detailed_activity)
+            show_activity_details(selected_details)
 
     st.divider()
 
@@ -431,17 +345,13 @@ for index, activity in enumerate(st.session_state.activities):
 
 if st.session_state.has_more:
 
-    if st.button(
-        "⬇ Weitere 25 Aktivitäten laden",
-        type="primary",
-        use_container_width=True
-    ):
+    if st.button("⬇ Weitere 25 Aktivitäten laden", type="primary", use_container_width=True):
 
         try:
             load_more_activities()
             st.rerun()
 
-        except Exception as exc:
+        except Exception as exc:  # pylint: disable=broad-exception-caught
             st.error("Weitere Aktivitäten konnten nicht geladen werden.")
             st.exception(exc)
 

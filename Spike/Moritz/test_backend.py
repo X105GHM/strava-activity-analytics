@@ -1,7 +1,7 @@
 """Umfangreicher Live-Test fuer das Strava-Backend.
 
 Aufruf aus dem Projekt-Hauptordner:
-    python src/Backend/test_backend.py
+    python Spike/Moritz/test_backend.py
 
 Standardmaessig werden bis zu drei Seiten mit je 25 Aktivitaeten geladen.
 Danach wird eine Aktivitaet ausgewaehlt und ueber ihre ID vollstaendig
@@ -28,7 +28,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 
-
 # Projekt/src zum Importpfad hinzufuegen. Funktioniert aus dem Projektordner
 # und auch dann, wenn dieses Skript direkt aus src/Backend gestartet wird.
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -36,11 +35,20 @@ PROJECT_ROOT = next(
     (parent for parent in (SCRIPT_DIR, *SCRIPT_DIR.parents) if (parent / "src").is_dir()),
     SCRIPT_DIR.parent,
 )
-SRC_DIR = PROJECT_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-from Backend.datenmodell import (  # noqa: E402
+from src.Backend.api.server_client import (  # pylint: disable=wrong-import-position
+    DEFAULT_ATHLETE_ID,
+    DEFAULT_BATCH_SIZE,
+    APIError,
+    APINotReadyError,
+)
+from src.Backend.datenzugriff.aktivitaeten_service import (  # pylint: disable=wrong-import-position
+    lade_aktivitaet_mit_messpunkten,
+    lade_aktivitaeten,
+)
+from src.Backend.modelle.datenmodell import (  # pylint: disable=wrong-import-position
     Aktivitaet,
     LandAktivitaet,
     LandMesspunkt,
@@ -52,19 +60,6 @@ from Backend.datenmodell import (  # noqa: E402
     SchwimmAktivitaet,
     SchwimmMesspunkt,
 )
-from Backend.server_client import (  # noqa: E402
-    APIError,
-    APINotReadyError,
-    DEFAULT_ATHLETE_ID,
-    DEFAULT_BATCH_SIZE,
-)
-from Backend.aktivitaeten_service import (  # noqa: E402
-    lade_aktivitaeten,
-    lade_aktivitaetsdetails,
-    lade_messpunkte,
-    lade_aktivitaet_mit_messpunkten,
-)
-
 
 LINE = "=" * 88
 SUBLINE = "-" * 88
@@ -86,6 +81,7 @@ def format_value(value: Any) -> str:
 
 
 def print_section(title: str) -> None:
+    """Gibt eine Abschnittsüberschrift auf der Konsole aus."""
     print("\n" + LINE)
     print(title)
     print(LINE)
@@ -154,6 +150,7 @@ def print_derived_properties(activity: Aktivitaet) -> None:
 
 
 def expected_point_class(activity: Aktivitaet) -> type[Messpunkt]:
+    """Bestimmt die passende Messpunktklasse zur Sportart."""
     if isinstance(activity, SchwimmAktivitaet):
         return SchwimmMesspunkt
     if isinstance(activity, RadAktivitaet):
@@ -218,9 +215,7 @@ def validate_full_activity(activity: Aktivitaet) -> list[str]:
             errors.append(f"Messpunkt {expected_index}: falsche activity_id {point.activity_id}.")
             break
         if point.point_index != expected_index:
-            errors.append(
-                f"Messpunktindex nicht fortlaufend: erwartet {expected_index}, erhalten {point.point_index}."
-            )
+            errors.append(f"Messpunktindex nicht fortlaufend: erwartet {expected_index}, erhalten {point.point_index}.")
             break
         if not isinstance(point.time, datetime):
             errors.append(f"Messpunkt {expected_index}: time ist kein datetime.")
@@ -247,6 +242,7 @@ def validate_full_activity(activity: Aktivitaet) -> list[str]:
 
 
 def print_measurement_point(point: Messpunkt, label: str) -> None:
+    """Gibt die Felder eines repräsentativen Messpunkts aus."""
     print(f"\n{label} – {type(point).__name__}")
     for item in fields(point):
         print(f"  {item.name:28s} = {format_value(getattr(point, item.name))}")
@@ -280,6 +276,7 @@ def ascii_sparkline(values: list[float | int | None], width: int = 64) -> str:
 
 
 def print_stream_visualization(activity: Aktivitaet) -> None:
+    """Stellt die Messreihen als Textgrafik dar."""
     points = activity.messpunkte
     print("\nEinfache Messdaten-Verlaeufe (zeitlich von links nach rechts):")
     heart_rates = [point.heartrate_bpm for point in points]
@@ -289,6 +286,7 @@ def print_stream_visualization(activity: Aktivitaet) -> None:
 
 
 def print_validation(errors: list[str]) -> bool:
+    """Gibt das Ergebnis der Modellprüfung aus."""
     if errors:
         print("\nERGEBNIS: PRUEFUNG MIT FEHLERN")
         for error in errors:
@@ -298,7 +296,9 @@ def print_validation(errors: list[str]) -> bool:
     return True
 
 
-def run_test(args: argparse.Namespace) -> int:
+# Dieser manuelle Live-Test protokolliert mehrere Schritte in derselben Sitzung.
+def run_test(args: argparse.Namespace) -> int:  # pylint: disable=too-many-branches,too-many-locals,too-many-statements
+    """Prüft Aktivitäten und ihre Messpunkte über den Live-Service."""
     print(LINE)
     print("STRAVA BACKEND – UMFANGREICHER LIVE-TEST")
     print(LINE)
@@ -341,9 +341,7 @@ def run_test(args: argparse.Namespace) -> int:
 
         expected_next = offset + len(page)
         if next_offset != expected_next:
-            print(
-                f"  FEHLER: next_offset sollte {expected_next} sein, ist aber {next_offset}."
-            )
+            print(f"  FEHLER: next_offset sollte {expected_next} sein, ist aber {next_offset}.")
             pagination_ok = False
         if page and next_offset <= offset:
             print("  FEHLER: Offset wurde trotz geladener Aktivitaeten nicht erhoeht.")
@@ -363,7 +361,10 @@ def run_test(args: argparse.Namespace) -> int:
     print("Klassenverteilung:")
     for class_name, count in sorted(class_counts.items()):
         print(f"  {class_name:20s}: {count}")
-    print("\nNr  | Klasse             | Aktivitaet-ID | Name                        | Sporttyp         | Startzeit        | Distanz  | Ø Tempo   | Ø Puls")
+    print(
+        "\nNr  | Klasse             | Aktivitaet-ID | Name                        | Sporttyp         | "
+        "Startzeit        | Distanz  | Ø Tempo   | Ø Puls"
+    )
     print(SUBLINE)
     for index, activity in enumerate(all_activities, start=1):
         print_activity_row(index, activity)
@@ -428,10 +429,10 @@ def run_test(args: argparse.Namespace) -> int:
             sample_indices.append(len(points) // 2)
         if len(points) > 1 and args.max_points >= 3:
             sample_indices.append(len(points) - 1)
-        sample_indices = list(dict.fromkeys(sample_indices))[:args.max_points]
+        sample_indices = list(dict.fromkeys(sample_indices))[: args.max_points]
 
         labels = {0: "ERSTER MESSPUNKT"}
-        for sample_number, point_index in enumerate(sample_indices):
+        for point_index in sample_indices:
             if point_index == 0:
                 label = labels[0]
             elif point_index == len(points) - 1:
@@ -473,6 +474,7 @@ def run_test(args: argparse.Namespace) -> int:
 
 
 def parse_args() -> argparse.Namespace:
+    """Liest die Optionen für den Live-Test."""
     parser = argparse.ArgumentParser(
         description="Testet Aktivitaetsseiten, Pagination, Detailobjekt und Messpunkte live."
     )
@@ -497,6 +499,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Startet den konfigurierten Live-Test."""
     args = parse_args()
     try:
         exit_code = run_test(args)

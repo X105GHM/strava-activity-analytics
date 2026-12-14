@@ -1,3 +1,5 @@
+"""Seite "Aktivitäten": links die Liste der."""
+
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      11.12.2026
@@ -6,10 +8,9 @@
 #                          Aktivitäten als Karten, rechts die Details
 #                          der ausgewählten Aktivität.
 #   Datei:                 activities_view.py
-# =====================================================  
+# =====================================================
 
 import streamlit as st
-
 
 from src.Backend.schnittstelle.interface import daten
 from src.frontend.components.activity_card import ActivityCard
@@ -18,9 +19,9 @@ from src.frontend.state.activity_feed import ActivityFeed
 
 
 def show_activities_view() -> None:
-
+    """Zeigt Aktivitätsliste und Details der ausgewählten Karte."""
     st.title("🏃 Strava Aktivitäten")
-    left, right = st.columns([1, 2]) 
+    left, right = st.columns([1, 2])
 
     if "feed" not in st.session_state:
         st.session_state.feed = ActivityFeed(page_size=10)
@@ -31,17 +32,17 @@ def show_activities_view() -> None:
     with left:
 
         for activity in feed.activities:
-        
+
             card = ActivityCard(activity)
 
-            if card.render():  
+            if card.render():
 
                 daten.aktivitaet(activity.activity_id, mit_details=True)
                 daten.messpunkte(activity.activity_id)
                 feed.selected = activity
 
         if feed.has_more:
-            st.button("Weitere Aktivitäten laden",on_click=feed.load_more,type="primary",width="stretch")
+            st.button("Weitere Aktivitäten laden", on_click=feed.load_more, type="primary", width="stretch")
 
     with right:
 

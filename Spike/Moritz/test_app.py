@@ -1,3 +1,4 @@
+"""Streamlit-Beispielseite."""
 
 import streamlit as st
 

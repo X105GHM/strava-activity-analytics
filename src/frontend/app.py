@@ -1,3 +1,5 @@
+"""Streamlit-Einstiegspunkt mit Seitennavigation."""
+
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      11.12.2026
@@ -15,15 +17,15 @@ import streamlit as st
 from src.frontend.components.footer import show_footer
 from src.frontend.views.activities_view import show_activities_view
 
-
-
 if __name__ == "__main__":
 
     st.set_page_config(page_title="Strava Activity Analytics", layout="wide")
 
-    navigation = st.navigation([
-        st.Page(show_activities_view, title="Aktivitäten", icon="🏃", default=True),
-    ])
+    navigation = st.navigation(
+        [
+            st.Page(show_activities_view, title="Aktivitäten", icon="🏃", default=True),
+        ]
+    )
     navigation.run()
 
     show_footer()

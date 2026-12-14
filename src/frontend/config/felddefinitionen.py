@@ -1,3 +1,5 @@
+"""Felddefinitionen für die Anzeige von Aktivitäts- und Messpunktdaten."""
+
 # =====================================================
 #   Autor:                 Danilo
 #   Erstellungsdatum:      27.11.2026
@@ -6,8 +8,15 @@
 #   Datei:                 felddefinitionen.py
 # =====================================================
 
-from src.Backend.modelle.datenmodell import Aktivitaet, LaufAktivitaet, LaufMesspunkt, Messpunkt
-from src.Backend.modelle.datenmodell import RadAktivitaet, RadMesspunkt, Zwischenzeit
+from src.Backend.modelle.datenmodell import (
+    Aktivitaet,
+    LaufAktivitaet,
+    LaufMesspunkt,
+    Messpunkt,
+    RadAktivitaet,
+    RadMesspunkt,
+    Zwischenzeit,
+)
 
 # Jeder Eintrag beschreibt den Wert genau so, wie ihn das Modell liefert.
 FELDER: dict[str, tuple[str, str | None]] = {
@@ -68,6 +77,7 @@ FELDER: dict[str, tuple[str, str | None]] = {
 
 
 def feldtitel(attribut: str, objekt: Aktivitaet | Messpunkt | Zwischenzeit | None = None) -> str:
+    """Bildet den sportartspezifischen Feldtitel mit Einheit."""
     name, einheit = FELDER.get(attribut, (attribut, None))
     if attribut in ("cadence", "average_cadence"):
         if isinstance(objekt, (RadAktivitaet, RadMesspunkt)):

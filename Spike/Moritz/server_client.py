@@ -1,11 +1,11 @@
+"""Live-Benchmark für das Laden von Aktivitäten und Streams."""
 
 import json
 import time
-from pathlib import Path
 from collections import Counter
+from pathlib import Path
 
 import httpx
-
 
 # ============================================================
 # EINSTELLUNGEN
@@ -22,7 +22,9 @@ PROGRESS_INTERVAL = 25
 # KONFIGURATION
 # ============================================================
 
+
 def load_config():
+    """Liest die API-Konfiguration für den Benchmark."""
     current = Path(__file__).resolve().parent
 
     for folder in [current, *current.parents]:
@@ -32,33 +34,30 @@ def load_config():
             with open(config_file, "r", encoding="utf-8") as file:
                 return json.load(file)
 
-    raise FileNotFoundError(
-        "config/api-test.json wurde nicht gefunden."
-    )
+    raise FileNotFoundError("config/api-test.json wurde nicht gefunden.")
 
 
 # ============================================================
 # AKTIVITÄTEN AUS LISTENANTWORT LESEN
 # ============================================================
 
-def extract_activities(data):
-    if isinstance(data, list):
-        return [
-            item for item in data
-            if isinstance(item, dict) and item.get("id") is not None
-        ]
 
+def extract_activities(data):
+    """Extrahiert Aktivitätsobjekte mit ID aus der Listenantwort."""
     if isinstance(data, dict):
         for key in ("activities", "data", "items", "results"):
             if isinstance(data.get(key), list):
                 return extract_activities(data[key])
 
+    if isinstance(data, list):
+        return [item for item in data if isinstance(item, dict) and item.get("id") is not None]
     return []
 
 
 # ============================================================
 # MESSPUNKTE ZÄHLEN
 # ============================================================
+
 
 def count_streams(data):
     """
@@ -101,8 +100,10 @@ def count_streams(data):
 # HAUPTPROGRAMM
 # ============================================================
 
-def main():
 
+# Der manuelle Benchmark erfasst Einzelzähler und Zeiten über den gesamten Abruf.
+def main():  # pylint: disable=too-many-branches,too-many-locals,too-many-statements
+    """Misst Downloadzeiten und Datenmengen des Servers."""
     print("=" * 75)
     print("STRAVA - VOLLSTÄNDIGER DOWNLOAD-BENCHMARK")
     print("=" * 75)
@@ -190,10 +191,7 @@ def main():
         total_bytes += page_bytes
         list_bytes += page_bytes
 
-        print(
-            f"Seite {page_number}: HTTP {response.status_code}, "
-            f"{page_bytes:,} Bytes"
-        )
+        print(f"Seite {page_number}: HTTP {response.status_code}, " f"{page_bytes:,} Bytes")
 
         if response.status_code != 200:
             print("Antwort:", response.text[:1000])
@@ -217,10 +215,7 @@ def main():
                 activities.append(activity)
                 new_count += 1
 
-        print(
-            f"  Aktivitäten auf Seite: {len(page_activities)}, "
-            f"neu übernommen: {new_count}"
-        )
+        print(f"  Aktivitäten auf Seite: {len(page_activities)}, " f"neu übernommen: {new_count}")
 
         if not page_activities or len(page_activities) < PAGE_SIZE:
             break
@@ -254,13 +249,9 @@ def main():
 
         activity_start = time.perf_counter()
 
-        detail_url = (
-            f"{base_url}/api/v1/activities/{activity_id}"
-        )
+        detail_url = f"{base_url}/api/v1/activities/{activity_id}"
 
-        stream_url = (
-            f"{base_url}/api/v1/activities/{activity_id}/streams"
-        )
+        stream_url = f"{base_url}/api/v1/activities/{activity_id}/streams"
 
         params = {"source": "strava"}
 
@@ -283,18 +274,14 @@ def main():
 
             else:
                 detail_errors[detail_response.status_code] += 1
-                failed_activities.append(
-                    (activity_id, "Details", detail_response.status_code)
-                )
+                failed_activities.append((activity_id, "Details", detail_response.status_code))
 
                 if detail_response.status_code == 429:
                     stop_download = True
 
         except httpx.RequestError:
             detail_errors["Verbindungsfehler"] += 1
-            failed_activities.append(
-                (activity_id, "Details", "Verbindungsfehler")
-            )
+            failed_activities.append((activity_id, "Details", "Verbindungsfehler"))
 
         # ----------------------------------------------------
         # ALLE VERFÜGBAREN STREAMS
@@ -317,9 +304,7 @@ def main():
                 try:
                     stream_data = stream_response.json()
 
-                    number_streams, number_points, details = (
-                        count_streams(stream_data)
-                    )
+                    number_streams, number_points, details = count_streams(stream_data)
 
                     total_streams += number_streams
                     total_points += number_points
@@ -330,24 +315,18 @@ def main():
 
                 except json.JSONDecodeError:
                     stream_errors["Ungültiges JSON"] += 1
-                    failed_activities.append(
-                        (activity_id, "Streams", "Ungültiges JSON")
-                    )
+                    failed_activities.append((activity_id, "Streams", "Ungültiges JSON"))
 
             else:
                 stream_errors[stream_response.status_code] += 1
-                failed_activities.append(
-                    (activity_id, "Streams", stream_response.status_code)
-                )
+                failed_activities.append((activity_id, "Streams", stream_response.status_code))
 
                 if stream_response.status_code == 429:
                     stop_download = True
 
         except httpx.RequestError:
             stream_errors["Verbindungsfehler"] += 1
-            failed_activities.append(
-                (activity_id, "Streams", "Verbindungsfehler")
-            )
+            failed_activities.append((activity_id, "Streams", "Verbindungsfehler"))
 
         activity_elapsed = time.perf_counter() - activity_start
         activity_times.append(activity_elapsed)
@@ -356,10 +335,7 @@ def main():
         # FORTSCHRITT
         # ----------------------------------------------------
 
-        if (
-            index % PROGRESS_INTERVAL == 0
-            or index == len(activities)
-        ):
+        if index % PROGRESS_INTERVAL == 0 or index == len(activities):
 
             elapsed = time.perf_counter() - download_start
             speed = total_bytes / (1024 * 1024) / max(elapsed, 0.001)
@@ -421,11 +397,7 @@ def main():
     print("-" * 75)
 
     for name in sorted(stream_points):
-        print(
-            f"{name:20} "
-            f"{stream_points[name]:>12,} Messpunkte "
-            f"({stream_names[name]} Aktivitäten)"
-        )
+        print(f"{name:20} " f"{stream_points[name]:>12,} Messpunkte " f"({stream_names[name]} Aktivitäten)")
 
     print("\nZEIT")
     print("-" * 75)
@@ -454,9 +426,7 @@ def main():
         print("\nErste 30 betroffene Aktivitäten:")
 
         for activity_id, kind, status in failed_activities[:30]:
-            print(
-                f"Aktivität {activity_id} | {kind} | {status}"
-            )
+            print(f"Aktivität {activity_id} | {kind} | {status}")
 
     if stop_download:
         print("\nERGEBNIS: TEST WEGEN HTTP 429 VORZEITIG BEENDET.")

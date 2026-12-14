@@ -1,3 +1,5 @@
+"""Fußzeile mit den gemeinsamen Projektinformationen."""
+
 # Fußzeile der App – übernommen aus Spike/Phil/app.py (Phil)
 
 import html
@@ -13,13 +15,13 @@ def _escape(text) -> str:
 
 
 # CSS = Veränderung das Aussehen einer Website
-    # width: 100%;                                      => Anteil des Streamlitdecks
-    # text-align: center;                               => Textausrichtung
-    # font-size: 1em;                                   => Schriftgröße
-    # color: #CC5500;                                   => Farbe wie dunkel Orange
-    # padding: 8px;                                     => Innenabstand (Platz zwischen Rand und Inhalt)
-    # margin-top: 100px;                                => 100 Pixel abstand zum letzten Text
-    # border-top: 1px solid rgba(128, 128, 128, 0.25);  => graue Trennlinie
+# width: 100%;                                      => Anteil des Streamlitdecks
+# text-align: center;                               => Textausrichtung
+# font-size: 1em;                                   => Schriftgröße
+# color: #CC5500;                                   => Farbe wie dunkel Orange
+# padding: 8px;                                     => Innenabstand (Platz zwischen Rand und Inhalt)
+# margin-top: 100px;                                => 100 Pixel abstand zum letzten Text
+# border-top: 1px solid rgba(128, 128, 128, 0.25);  => graue Trennlinie
 FOOTER_CSS = """
 <style>
 .footer {

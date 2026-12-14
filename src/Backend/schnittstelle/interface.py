@@ -1,3 +1,5 @@
+"""Frontend und Analyse greifen über die Instanz »daten«."""
+
 # =====================================================
 #   Autor:                 Danilo
 #   Erstellungsdatum:      26.11.2026
@@ -19,14 +21,14 @@ from pathlib import Path
 from threading import RLock
 from typing import Protocol
 
-from ..datenzugriff import aktivitaeten_service
 from ..api.server_client import DEFAULT_ATHLETE_ID, DEFAULT_BATCH_SIZE, DEFAULT_TIMEOUT
+from ..datenzugriff import aktivitaeten_service
 from ..modelle.datenmodell import Aktivitaet, Messpunkt
-
 
 # ==========================================
 # Schnittstellendefinition
 # ==========================================
+
 
 # Das Protocol definiert die benötigten Funktionen der Datenquelle.
 # Die eigentliche Implementierung befindet sich in aktivitaeten_service.py.
@@ -34,18 +36,41 @@ from ..modelle.datenmodell import Aktivitaet, Messpunkt
 class AktivitaetenQuelle(Protocol):
     """Die drei Leseoperationen des bestehenden Aktivitätenservice."""
 
-    def lade_aktivitaeten(self, *, offset: int, limit: int, athlete_id: int, config_path: str | Path | None, timeout: float,) -> tuple[list[Aktivitaet], int, bool]: ...
+    def lade_aktivitaeten(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        athlete_id: int,
+        config_path: str | Path | None,
+        timeout: float,
+    ) -> tuple[list[Aktivitaet], int, bool]:
+        """Lädt die Grunddaten der Aktivitäten."""
 
-    def lade_aktivitaetsdetails(self, aktivitaet: Aktivitaet | int, *, athlete_id: int, config_path: str | Path | None, timeout: float,) -> Aktivitaet:
+    def lade_aktivitaetsdetails(
+        self,
+        aktivitaet: Aktivitaet | int,
+        *,
+        athlete_id: int,
+        config_path: str | Path | None,
+        timeout: float,
+    ) -> Aktivitaet:
         """Ergänzt ein übergebenes Objekt oder erstellt eines zur ID."""
-        ...
 
-    def lade_messpunkte(self, aktivitaet: Aktivitaet, *, config_path: str | Path | None, timeout: float,) -> list[Messpunkt]: ...
+    def lade_messpunkte(
+        self,
+        aktivitaet: Aktivitaet,
+        *,
+        config_path: str | Path | None,
+        timeout: float,
+    ) -> list[Messpunkt]:
+        """Lädt die Messpunkte der übergebenen Aktivität."""
 
 
 # ==========================================
 # Interne Objektverwaltung
 # ==========================================
+
 
 @dataclass
 class _Eintrag:
@@ -61,10 +86,17 @@ class _Eintrag:
 # Aktivitätenspeicher
 # ==========================================
 
+
 class AktivitaetenSpeicher:
     """Hält pro Aktivitäts-ID ein Modellobjekt. Listenseiten verweisen darauf."""
 
-    def __init__(self, quelle: AktivitaetenQuelle = aktivitaeten_service, *, config_path: str | Path | None = None, timeout: float = DEFAULT_TIMEOUT,) -> None:
+    def __init__(
+        self,
+        quelle: AktivitaetenQuelle = aktivitaeten_service,
+        *,
+        config_path: str | Path | None = None,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
         self._quelle = quelle
         self._config_path = config_path
         self._timeout = timeout
@@ -83,12 +115,16 @@ class AktivitaetenSpeicher:
         # durch denselben Thread belegt werden.
         self._sperre = RLock()
 
-
     # ==========================================
     # Aktivitätenübersicht laden
     # ==========================================
 
-    def aktivitaeten(self, offset: int = 0, limit: int = DEFAULT_BATCH_SIZE, athlete_id: int = DEFAULT_ATHLETE_ID,) -> tuple[list[Aktivitaet], int, bool]:
+    def aktivitaeten(
+        self,
+        offset: int = 0,
+        limit: int = DEFAULT_BATCH_SIZE,
+        athlete_id: int = DEFAULT_ATHLETE_ID,
+    ) -> tuple[list[Aktivitaet], int, bool]:
         """Liefert eine Seite in Serverreihenfolge, Folgeoffset und Fortsetzungsflag."""
 
         schluessel = (athlete_id, offset, limit)
@@ -98,8 +134,13 @@ class AktivitaetenSpeicher:
             # Serveranfrage nur dann ausführen, wenn die Seite
             # noch nicht im Arbeitsspeicher vorhanden ist.
             if schluessel not in self._seiten:
-                seite, next_offset, has_more = self._quelle.lade_aktivitaeten(offset=offset, limit=limit, athlete_id=athlete_id,
-                                                                              config_path=self._config_path, timeout=self._timeout,)
+                seite, next_offset, has_more = self._quelle.lade_aktivitaeten(
+                    offset=offset,
+                    limit=limit,
+                    athlete_id=athlete_id,
+                    config_path=self._config_path,
+                    timeout=self._timeout,
+                )
                 ids = []
 
                 for aktivitaet in seite:
@@ -115,14 +156,23 @@ class AktivitaetenSpeicher:
 
             # Neue Liste mit Referenzen auf die vorhandenen Objekte erstellen.
             # Die Aktivitätsobjekte selbst werden dabei nicht kopiert.
-            return ([self._eintraege[nr].aktivitaet for nr in ids], next_offset, has_more,)
-
+            return (
+                [self._eintraege[nr].aktivitaet for nr in ids],
+                next_offset,
+                has_more,
+            )
 
     # ==========================================
     # Einzelne Aktivität und Details laden
     # ==========================================
 
-    def aktivitaet(self, activity_id: int, *, mit_details: bool = False, athlete_id: int = DEFAULT_ATHLETE_ID,) -> Aktivitaet:
+    def aktivitaet(
+        self,
+        activity_id: int,
+        *,
+        mit_details: bool = False,
+        athlete_id: int = DEFAULT_ATHLETE_ID,
+    ) -> Aktivitaet:
         """Liefert das vorhandene Objekt. Unbekannte IDs werden per Detailabruf geladen."""
 
         # bool wird separat ausgeschlossen, da bool in Python von int erbt.
@@ -143,8 +193,12 @@ class AktivitaetenSpeicher:
                 # Bei einer unbekannten Aktivität wird die ID übergeben.
                 # Ansonsten wird das bestehende Objekt übergeben und vom
                 # Aktivitätenservice direkt aktualisiert.
-                objekt = self._quelle.lade_aktivitaetsdetails(activity_id if eintrag is None else eintrag.aktivitaet, athlete_id=athlete_id,
-                                                              config_path=self._config_path, timeout=self._timeout,)
+                objekt = self._quelle.lade_aktivitaetsdetails(
+                    activity_id if eintrag is None else eintrag.aktivitaet,
+                    athlete_id=athlete_id,
+                    config_path=self._config_path,
+                    timeout=self._timeout,
+                )
 
                 # Nur bei einer unbekannten ID einen neuen Eintrag erstellen.
                 # Bestehende Referenzen bleiben dadurch weiterhin gültig.
@@ -157,12 +211,16 @@ class AktivitaetenSpeicher:
 
             return eintrag.aktivitaet
 
-
     # ==========================================
     # Messpunkte laden
     # ==========================================
 
-    def messpunkte(self, activity_id: int, *, athlete_id: int = DEFAULT_ATHLETE_ID,) -> list[Messpunkt]:
+    def messpunkte(
+        self,
+        activity_id: int,
+        *,
+        athlete_id: int = DEFAULT_ATHLETE_ID,
+    ) -> list[Messpunkt]:
         """Lädt Streams einmal pro Aktivität. Auch ein leeres Ergebnis ist gültig."""
 
         with self._sperre:
@@ -175,7 +233,11 @@ class AktivitaetenSpeicher:
 
             # Messpunkte erst bei Bedarf herunterladen (Lazy Loading).
             if not eintrag.messpunkte_geladen:
-                objekt.messpunkte = self._quelle.lade_messpunkte(objekt, config_path=self._config_path, timeout=self._timeout,)
+                objekt.messpunkte = self._quelle.lade_messpunkte(
+                    objekt,
+                    config_path=self._config_path,
+                    timeout=self._timeout,
+                )
                 eintrag.messpunkte_geladen = True
 
             # Referenz auf die im Aktivitätsobjekt gespeicherte Liste zurückgeben.

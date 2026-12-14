@@ -1,3 +1,5 @@
+"""Detailansicht einer ausgewählten Aktivität."""
+
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      11.12.2026
@@ -7,20 +9,22 @@
 #   Datei:                 activity_details.py
 # =====================================================
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from src.Backend.modelle.datenmodell import Aktivitaet
-from src.frontend.components.charts.metric_chart import MetricChart
 from src.frontend.components.charts.heatmap_chart import HeatmapChart
+from src.frontend.components.charts.metric_chart import MetricChart
 
 
 class ActivityDetails:
-    def __init__(self, activity:Aktivitaet):
+    """Detailansicht mit Messwertdiagramm und Heatmap."""
+
+    def __init__(self, activity: Aktivitaet):
         self.activity = activity
 
-
-    def render(self) ->None:
+    def render(self) -> None:
+        """Zeigt die Diagramme der gewählten Aktivität."""
         a = self.activity
         st.header(a.name)
         st.caption(f"{a.start_date:%d.%m.%Y %H:%M}")

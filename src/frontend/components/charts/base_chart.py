@@ -1,3 +1,5 @@
+"""Abstrakte Basisklasse für alle Diagramme."""
+
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      11.12.2026
@@ -8,19 +10,22 @@
 #   Datei:                 base_chart.py
 # =====================================================
 
+from abc import ABC, abstractmethod
+
 import pandas as pd
-from abc import ABC,abstractmethod
 
 
 class Chart(ABC):
-    def __init__(self,dataframe:pd.DataFrame)-> None:
+    """Gemeinsame Schnittstelle der Messwertdiagramme."""
+
+    def __init__(self, dataframe: pd.DataFrame) -> None:
         self.dataframe = dataframe
 
     @abstractmethod
-    def render(self)->None:
+    def render(self) -> None:
         """Zeichnet den Chart in Streamlit."""
 
-    def _hasValues(self,column:str)->bool:
-        hasValues = self.dataframe.notna().any()
-        columns = self.dataframe.columns[hasValues] 
+    def _has_values(self, column: str) -> bool:
+        has_values = self.dataframe.notna().any()
+        columns = self.dataframe.columns[has_values]
         return column in columns

@@ -170,6 +170,19 @@ strava-activity-analytics/
 └── REST_API.md
 ```
 
+## Python-Code prüfen
+
+Im Projektverzeichnis mit aktivierter Python-3.12-Umgebung ausführen:
+
+```sh
+python -m pip install -r requirements.txt -r requirements-lint.txt
+make check
+```
+
+`make format` sortiert die Imports mit isort und formatiert den Code mit Black. `make check` prüft die Imports, die Formatierung und den Code mit Pylint. `make lint` führt Pylint einzeln aus. Unter Windows gibt es dieselben Ziele über `.\make.bat`, zum Beispiel `.\make.bat check`.
+
+Die Regeln stehen in `pyproject.toml`. Für Python gelten vier Leerzeichen und maximal 120 Zeichen pro Zeile. GitHub Actions führt bei Pushes und Pull Requests den PEP-8-Check auf Ubuntu aus.
+
 ## Erstes Meetup
 - [Protokoll Projektbesprechung](<Docs/Sprints/Sprint01/Protokoll Projektbesprechung 1.pdf>)
 ## Sprintdokumentation:

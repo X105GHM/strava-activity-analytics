@@ -1,0 +1,31 @@
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+indent = "    "
+known_first_party = ["src"]
+
+[tool.pylint.main]
+py-version = "3.12"
+source-roots = ["."]
+recursive = true
+ignore = [".venv", "__pycache__", ".git"]
+persistent = false
+
+[tool.pylint.basic]
+# Bestehende Paket- und Skriptnamen bleiben für Importe und dokumentierte Aufrufe erhalten.
+module-rgx = "(?:[a-z_][a-z0-9_]*|Backend|Basics|Aktivitäten_analyse|Uebung|Test|Übung_1)$"
+
+[tool.pylint.format]
+max-line-length = 120
+indent-string = "    "
+
+[tool.pylint.design]
+# Einige Komponenten kapseln ausschließlich render(), die öffentliche API bleibt stabil.
+min-public-methods = 1
+# Konstruktoren für Projektmetadaten und Aktivitäten nehmen bis zu sechs Werte entgegen.
+max-args = 7
+max-positional-arguments = 7

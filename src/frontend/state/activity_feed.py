@@ -1,3 +1,5 @@
+"""Merkt sich die geladenen Aktivitäten, den."""
+
 # =====================================================
 #   Autor:                 Matthias
 #   Erstellungsdatum:      11.12.2026
@@ -13,17 +15,19 @@ from src.Backend.modelle.datenmodell import Aktivitaet
 from src.Backend.schnittstelle.interface import daten
 
 
+class ActivityFeed:
+    """Seitenweise geladene Aktivitäten und aktuelle Auswahl."""
 
-class ActivityFeed():
-    def __init__(self,page_size: int = 10):
+    def __init__(self, page_size: int = 10):
         self.page_size = page_size
-        self.activities : list[Aktivitaet] = []
+        self.activities: list[Aktivitaet] = []
         self.next_offset = 0
         self.has_more = True
         self.selected: Aktivitaet | None = None
 
     def load_more(self):
-        new_activities, next_offset, has_more = daten.aktivitaeten(offset=self.next_offset,limit=self.page_size)
+        """Hängt die nächste Aktivitätsseite an die Liste an."""
+        new_activities, next_offset, has_more = daten.aktivitaeten(offset=self.next_offset, limit=self.page_size)
 
         self.activities.extend(new_activities)
         self.next_offset = next_offset

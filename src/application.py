@@ -19,8 +19,8 @@ class Application:
 
 APP = Application(
 name="Sport App",
-version="0.2.0",
-description="Die Daten wurden mittels CSV-Datei bereitgestellt, ausgewertet und dargestellt werden sie mit Streamlit. "
+version="0.4.0",
+description="Die Daten werden mittels API bereitgestellt, ausgewertet werden sie im Backend mittels Datenmodell und dargestellt werden sie mit Streamlit. "
             "Die App zeigt z. B. Herzfrequenz, Kalorienverbrauch, Geschwindigkeit und Höhenmeter je Aktivität und je Streckenabschnitt.",
 
 developers=["Danilo.Gebhard", "Moritz.Hörberg","Nils.Nägele",

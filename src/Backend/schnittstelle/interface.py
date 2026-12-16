@@ -19,9 +19,9 @@ from pathlib import Path
 from threading import RLock
 from typing import Protocol
 
-from . import aktivitaeten_service
-from .datenmodell import Aktivitaet, Messpunkt
-from .server_client import DEFAULT_ATHLETE_ID, DEFAULT_BATCH_SIZE, DEFAULT_TIMEOUT
+from ..datenzugriff import aktivitaeten_service
+from ..api.server_client import DEFAULT_ATHLETE_ID, DEFAULT_BATCH_SIZE, DEFAULT_TIMEOUT
+from ..modelle.datenmodell import Aktivitaet, Messpunkt
 
 
 # ==========================================

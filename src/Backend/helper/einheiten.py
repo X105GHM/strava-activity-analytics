@@ -31,6 +31,8 @@ def meter_in_kilometer(wert: float | None) -> float | None:
 
 
 def kilometer_in_meter(wert: float | None) -> float | None:
+    if isinstance(wert, str):
+        raise TypeError("Kilometer müssen als Zahl angegeben werden.")
     return None if wert is None else wert * 1000
 
 
@@ -39,6 +41,8 @@ def watt_in_kilowatt(wert: float | None) -> float | None:
 
 
 def kilowatt_in_watt(wert: float | None) -> float | None:
+    if isinstance(wert, str):
+        raise TypeError("Kilowatt müssen als Zahl angegeben werden.")
     return None if wert is None else wert * 1000
 
 

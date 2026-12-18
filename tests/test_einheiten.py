@@ -84,17 +84,9 @@ def test_zeitwert_als_string():
         e.zeit_umrechnen("2", "s", "ms")
 
 
-# Nur das Ausbleiben des TypeError ist bei diesen beiden Funktionen bekannt.
-string_wiederholung = pytest.mark.xfail(
-    strict=True, raises=pytest.fail.Exception, reason="String * 1000 wiederholt den Text"
-)
-
-
 @pytest.mark.parametrize("funktion", [
-    e.m_s_in_km_h, e.km_h_in_m_s, e.meter_in_kilometer,
-    pytest.param(e.kilometer_in_meter, marks=string_wiederholung),
-    e.watt_in_kilowatt,
-    pytest.param(e.kilowatt_in_watt, marks=string_wiederholung),
+    e.m_s_in_km_h, e.km_h_in_m_s, e.meter_in_kilometer, e.kilometer_in_meter,
+    e.watt_in_kilowatt, e.kilowatt_in_watt,
     e.kilojoule_in_wh, e.wh_in_kilojoule, e.formatiere_dauer, e.formatiere_pace,
 ])
 def test_string_als_eingabe(funktion):

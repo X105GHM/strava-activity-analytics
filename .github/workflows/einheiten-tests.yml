@@ -1,0 +1,24 @@
+name: Einheiten-Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  einheiten:
+    name: Einheiten (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testabhängigkeiten installieren
+        run: python -m pip install -r requirements-dev.txt
+      - name: Tests mit Branch Coverage ausführen
+        run: python -m pytest

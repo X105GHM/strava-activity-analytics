@@ -23,7 +23,7 @@ from ..schnittstelle.interface import daten
 # benötigt, ohne den restlichen Code lesen zu müssen:
 #
 # A) EINGABEPARAMETER für `berechne_trainingsumfang(...)`:
-#    - start_datum : date, datetime oder ISO-String (Standard: 19 Wochen vor end_datum -> 20 Wochen)
+#    - start_datum : date, datetime oder ISO-String (Standard: 11 Wochen vor end_datum -> 12 Wochen)
 #    - end_datum   : date, datetime oder ISO-String (Standard: heutiges Datum)
 #    (Der Zeitraum wird automatisch auf volle Kalenderwochen gerundet:
 #     Montag der Startwoche bis Sonntag der Endwoche.)
@@ -48,7 +48,7 @@ from ..schnittstelle.interface import daten
 #    Beispiel: `wk_rad[i]` gehört zu `wochen_starts[i]`,
 #              `wk_rad[i + 1]` ist die Rad-Summe der direkt nächsten Woche.
 
-STANDARD_ANZAHL_WOCHEN = 20
+STANDARD_ANZAHL_WOCHEN = 12
 
 
 @dataclass
@@ -103,7 +103,7 @@ class WochenkilometerAnalyse:
         else:
             rohes_ende = date.today()
 
-        # Startdatum setzen (Standard: 20 Wochen inklusive aktueller Woche)
+        # Startdatum setzen (Standard: 12 Wochen inklusive aktueller Woche)
         geparster_start = self._parse_datum(start_datum)
         if geparster_start is not None:
             roher_start = geparster_start

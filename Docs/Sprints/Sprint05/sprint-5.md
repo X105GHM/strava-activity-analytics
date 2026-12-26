@@ -47,7 +47,7 @@ Abschluss der offenen Aufgaben aus Sprint 4, vor allem Diagramme, Zonenberechnun
 - Alle einzel Komponenten der Streamlit-Benutzeroberfläche wurden implementiert und sind somit als gesamt Website(APP) abrufbar.
 
 #### Offen
-- Implementierun der Herzfrequenz- und Leistungszonen berechnung
+- Plotten der Herzfrequenz- und Leistungszonen berechnung
 - Visualisierung der Trainingsstatistiken (Trainingsdistanz, Trainingsdauer,Trainingsumfang im Zeitverlauf) auf der Seite „Auswertungen“
 - SOLID-Prüfungen, ist eine Task die bis Ende des Projektes bleibt, da jeder Code die SOLID-Kriterien erfüllen sollte.
 

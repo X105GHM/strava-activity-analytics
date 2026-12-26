@@ -45,68 +45,30 @@ streamlit run app.py
 Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
 
 ## Projektstruktur
+<!-- STRUKTUR:START -->
 ```text
-strava-activity-analytics/
-├── data/
-│   ├── activities/
-│   │   ├── 1_Testdatei_20661842262.csv
-│   │   ├── 20606834563.csv
-│   │   ├── 20611704874.csv
-│   │   ├── 20619925942.csv
-│   │   ├── 20638925023.csv
-│   │   ├── 20677939962.csv
-│   │   ├── 20689996001.csv
-│   │   ├── 20700367668.csv
-│   │   ├── 20703475774.csv
-│   │   ├── 20711562377.csv
-│   │   ├── 20726601737.csv
-│   │   ├── 20730048981.csv
-│   │   ├── 20751468784.csv
-│   │   ├── 20768462966.csv
-│   │   ├── 20782001010.csv
-│   │   ├── 20792576421.csv
-│   │   ├── 20806095295.csv
-│   │   ├── 20820766529.csv
-│   │   ├── 20844370240.csv
-│   │   └── 20859020029.csv
-│   ├── measurement_points/
-│   │   ├── 1_Testdatei_20661842262.csv
-│   │   ├── 20606834563.csv
-│   │   ├── 20611704874.csv
-│   │   ├── 20619925942.csv
-│   │   ├── 20638925023.csv
-│   │   ├── 20677939962.csv
-│   │   ├── 20689996001.csv
-│   │   ├── 20700367668.csv
-│   │   ├── 20703475774.csv
-│   │   ├── 20711562377.csv
-│   │   ├── 20726601737.csv
-│   │   ├── 20730048981.csv
-│   │   ├── 20751468784.csv
-│   │   ├── 20768462966.csv
-│   │   ├── 20782001010.csv
-│   │   ├── 20792576421.csv
-│   │   ├── 20806095295.csv
-│   │   ├── 20820766529.csv
-│   │   ├── 20844370240.csv
-│   │   └── 20859020029.csv
-│   └── README.md
+├── .github/
+│   └── workflows/
+│       └── einheiten-tests.yml
+├── .vscode/
+│   └── launch.json
 ├── Docs/
 │   └── Sprints/
 │       ├── Sprint01/
-│       │   ├── meetup15_10_26.md
 │       │   ├── Protokoll Projektbesprechung 1.pdf
+│       │   ├── meetup15_10_26.md
 │       │   └── sprint-1.md
 │       ├── Sprint02/
-│       │   ├── sprint-2.md
-│       │   └── Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 2.pdf
+│       │   ├── Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 2.pdf
+│       │   └── sprint-2.md
 │       ├── Sprint03/
-│       │   ├── sprint-3.md
-│       │   └── Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf
+│       │   ├── Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf
+│       │   └── sprint-3.md
 │       └── Sprint04/
 │           └── sprint-4.md
-├── Secrets/
-│   └── secrets.py
+├── Readme_struktur/
+│   ├── Readme.md
+│   └── readme_struktur.py
 ├── Spike/
 │   ├── Danilo/
 │   │   ├── app.py
@@ -134,42 +96,86 @@ strava-activity-analytics/
 │   ├── Nils/
 │   │   ├── playground/
 │   │   │   └── Übung_1.py
+│   │   ├── Uebung.py
 │   │   ├── app.py
-│   │   ├── test.txt
-│   │   └── Uebung.py
+│   │   └── test.txt
 │   └── Phil/
-│       ├── app.py
-│       └── Test.py
+│       ├── Test.py
+│       └── app.py
+├── data/
+│   ├── activities/
+│   │   └── … (20 Dateien)
+│   ├── measurement_points/
+│   │   └── … (20 Dateien)
+│   └── README.md
 ├── src/
 │   ├── Backend/
-│   │   ├── __init__.py
-│   │   ├── aktivitaeten_service.py
-│   │   ├── Anzeigehelper.md
-│   │   ├── API-Anbingung.md
-│   │   ├── datenmodell.py
-│   │   ├── einheiten.py
-│   │   ├── Interface.md
-│   │   ├── interface.py
-│   │   └── server_client.py
+│   │   ├── analyse/
+│   │   │   ├── distanzauswertung.py
+│   │   │   ├── leistungszonen.py
+│   │   │   ├── platzhalter.txt
+│   │   │   ├── trainingsumfang_basis.py
+│   │   │   └── trainingszeit.py
+│   │   ├── api/
+│   │   │   ├── API-Anbindung.md
+│   │   │   ├── REST_API.md
+│   │   │   ├── __init__.py
+│   │   │   └── server_client.py
+│   │   ├── datenzugriff/
+│   │   │   ├── __init__.py
+│   │   │   └── aktivitaeten_service.py
+│   │   ├── helper/
+│   │   │   ├── Anzeigehelper.md
+│   │   │   ├── __init__.py
+│   │   │   └── einheiten.py
+│   │   ├── modelle/
+│   │   │   ├── __init__.py
+│   │   │   └── datenmodell.py
+│   │   ├── schnittstelle/
+│   │   │   ├── Interface.md
+│   │   │   ├── __init__.py
+│   │   │   └── interface.py
+│   │   └── __init__.py
 │   ├── frontend/
 │   │   ├── components/
+│   │   │   ├── charts/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base_chart.py
+│   │   │   │   ├── heatmap_chart.py
+│   │   │   │   └── metric_chart.py
 │   │   │   ├── __init__.py
-│   │   │   ├── chart.py
-│   │   │   ├── felddefinitionen.py
+│   │   │   ├── activity_card.py
+│   │   │   ├── activity_details.py
+│   │   │   ├── footer.py
 │   │   │   └── overview.py
+│   │   ├── config/
+│   │   │   ├── __init__.py
+│   │   │   ├── display_config.py
+│   │   │   └── felddefinitionen.py
+│   │   ├── state/
+│   │   │   ├── __init__.py
+│   │   │   └── activity_feed.py
+│   │   ├── views/
+│   │   │   ├── __init__.py
+│   │   │   ├── activities_view.py
+│   │   │   └── second_view.py
+│   │   ├── README.md
 │   │   ├── __init__.py
-│   │   ├── app.py
-│   │   └── README.md
+│   │   └── app.py
 │   ├── __init__.py
 │   └── application.py
+├── tests/
+│   ├── README.md
+│   └── test_einheiten.py
 ├── .gitignore
-├── app.py
-├── git switch Overview
 ├── LICENSE
 ├── README.md
-├── requirements.txt
-└── REST_API.md
+├── app.py
+├── pytest.ini
+├── requirements-dev.txt
+└── requirements.txt
 ```
+<!-- STRUKTUR:ENDE -->
 
 ## Erstes Meetup
 - [Protokoll Projektbesprechung](<Docs/Sprints/Sprint01/Protokoll Projektbesprechung 1.pdf>)

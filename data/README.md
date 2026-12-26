@@ -1,4 +1,4 @@
 ## Information
-Data ist ein Ordner aus 25 CSV-Datein mit ihren einzelnen Messpunkten und den jeweiligen Aktivitätsbeschreibungen.
+Der Ordner `data/` enthält CSV-Dateien zu 20 Beispielaktivitäten: die Aktivitätsbeschreibungen in `activities/` und die einzelnen Messpunkte in `measurement_points/`.
 
-Es handlet sich hierbei jedoch um ein veraltetes Datenmodell, weshalb diese nicht mehr genutzt werden.
+Die Daten basieren auf einem veralteten Datenmodell und werden nicht mehr genutzt.

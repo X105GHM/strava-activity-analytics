@@ -9,6 +9,8 @@ Self-hosted training analytics platform for Strava activity data, sensor streams
 ## Inhalt
 [Überblick](#überblick) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Tests](#tests-und-codequalität) · [Projektstruktur](#projektstruktur) · [Handbuch](#handbuch)
 
+**Aktuelles Sprintziel (Sprint 5):** Offene Aufgaben abschließen, Trainingsstatistiken ergänzen und die Codequalität verbessern.
+
 ## Überblick
 
 Die App liest Strava-Aktivitäten über eine API ein, verarbeitet sie in einem objektorientierten Datenmodell und zeigt sie in einer Streamlit-Oberfläche an.
@@ -19,11 +21,10 @@ Die App liest Strava-Aktivitäten über eine API ein, verarbeitet sie in einem o
 - Version, Team und Maintainer: [`src/application.py`](src/application.py), in der App als Fußzeile sichtbar
 
 ## Schnellstart
-
 Voraussetzungen: Git und Python 3.12 oder neuer.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/X105GHM/strava-activity-analytics.git
 cd strava-activity-analytics
 python -m venv .venv
 ```
@@ -258,7 +259,7 @@ Die Tests laufen zusätzlich über GitHub Actions. Der Code orientiert sich an P
 | [REST-API](src/Backend/api/REST_API.md) | Server und Endpunkte |
 | [Schnittstelle](src/Backend/schnittstelle/Interface.md) | Übergabe zwischen Backend und Frontend |
 | [Anzeige-Helfer](src/Backend/helper/Anzeigehelper.md) | Hilfsfunktionen für die Darstellung |
-| [Testdaten](data/README.md) | Beispielaktivitäten |
+| [Testdaten](data/README.md) | Frühere Beispieldaten (nicht mehr genutzt) |
 | [Tests](tests/README.md) | Testumfang und CI |
 | [README-Struktur](Readme_struktur/Readme.md) | Projektbaum automatisch aktualisieren |
 

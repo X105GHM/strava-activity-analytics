@@ -1,3 +1,11 @@
+# =====================================================
+#   Autor:                 Phil
+#   Erstellungsdatum:      26.12.2026
+#   Zuletzt bearbeitet:    26.12.2026
+#   Beschreibung:          Darstellung der wichtigsten Informationen einer Aktivität in Streamlit (wurde durch Version von Matthias erzetzt)
+#   Datei:                 overview.py
+# =====================================================
+
 import streamlit as st
 
 overview_labels = {

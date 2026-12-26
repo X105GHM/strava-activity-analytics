@@ -1,4 +1,4 @@
-# Sprint 4 (10.12. - 31.12.)
+# Sprint 5 (10.12. - 31.12.)
 PO: Phil Bitter
 Scrum Master: Daniel Wild
 ## Planning

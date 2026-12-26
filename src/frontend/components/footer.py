@@ -1,3 +1,10 @@
+# =====================================================
+#   Autor:                 phil
+#   Erstellungsdatum:      26.12.2026
+#   Zuletzt bearbeitet:    26.12.2026
+#   Beschreibung:          Fußzeile zur Darstellung der wichtigsten Informationen in Streamlit
+#   Datei:                 footer.py
+# =====================================================
 """Fußzeile der App - übernommen aus Spike/Phil/app.py (Phil)
 Wurde mit Hilfe von Herrn Wilds Beispiel, sowie KI (Claude) erstellt."""
 

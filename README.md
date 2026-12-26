@@ -1,48 +1,107 @@
 # strava-activity-analytics
+
 Self-hosted training analytics platform for Strava activity data, sensor streams and long-term performance analysis.
 
 **Unofficial project. Not affiliated with or endorsed by Strava.**
 
-## Projektinfo
-Die App liest Aktivitätsdaten über eine API aus der Strava-App ein, sie wertet diese im Backend mit einem objektorientierten Datenmodell aus und stellt sie der Benutzer-Oberfläche (Streamlit) zur Verfügung.
-- **Version, Team, Maintainer, Tags:** siehe [`src/application.py`](src/application.py)
-- **Anzeige in der App:** dieselben Informatione werden als Fußnote in der Streamlit-Oberfläche geploted
-- **Unit-Tests und CI:** [Testumfang, Coverage und GitHub Actions](tests/README.md)
-- **API-Anbindung:** siehe [`REST_API.md`](REST_API.md)
+<!-- Die Überarbeitung dieser README-Datei wurde unter Verwendung von KI-Technologie von Claude durchgeführt und basiert auf dem vorherigen Stand. -->
 
-## Installation
-<!-- Dieser Abschnitt(Insatllation wurde mit KI erstellt) -->
-Voraussetzung: Python 3.x (Version eintragen)
+## Inhalt
+[Überblick](#überblick) · [Schnellstart](#schnellstart) · [Architektur](#architektur) · [Tests](#tests-und-codequalität) · [Projektstruktur](#projektstruktur) · [Handbuch](#handbuch)
 
-1. Repository klonen:
+## Überblick
 
-   ```bash
-   git clone <repo-url>
-   cd strava-activity-analytics
-   ```
+Die App liest Strava-Aktivitäten über eine API ein, verarbeitet sie in einem objektorientierten Datenmodell und zeigt sie in einer Streamlit-Oberfläche an.
 
-2. Virtuelle Umgebung anlegen und aktivieren:
+- Aktivitätenliste mit Detailansicht
+- Interaktive Diagramme
+- Berechnung von Leistungs- und Trainingsumfang
+- Version, Team und Maintainer: [`src/application.py`](src/application.py), in der App als Fußzeile sichtbar
 
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate          # Windows
-   source .venv/bin/activate       # Linux/macOS
-   ```
+## Schnellstart
 
-3. Abhängigkeiten installieren (siehe [`requirements.txt`](requirements.txt)):
+Voraussetzungen: Git und Python 3.10 oder neuer.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Startvorgang
-1. Erstellung einer Virtuellen Umgebung / prüfen ob diese aktiv ist
-2. Wenn nicht bereits vorhanden mit ```git switch -c main ```  auf den Hauptzweig springen und mit  ```git pull ```  aktualisieren
-3. Start der Benutzer-Oberfläche auf Streamlit 
 ```bash
-streamlit run app.py
+git clone <repo-url>
+cd strava-activity-analytics
+python -m venv .venv
 ```
-Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
+
+Virtuelle Umgebung aktivieren:
+
+```bash
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux/macOS
+```
+
+Abhängigkeiten installieren und App starten:
+
+```bash
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Die App öffnet sich unter <http://localhost:8501>. Für den Zugriff auf die Daten siehe [API-Anbindung](src/Backend/api/API-Anbindung.md).
+
+## Architektur
+
+```mermaid
+flowchart LR
+    A[Strava API] --> B[REST-API-Server]
+    B --> C[server_client.py]
+    C --> D[Datenmodell]
+    D --> E[interface.py]
+    E --> F[Streamlit-Frontend]
+```
+
+| Schicht | Ordner | Aufgabe |
+|---|---|---|
+| Datenzugriff | `src/Backend/api`, `src/Backend/datenzugriff` | Daten laden |
+| Modell und Analyse | `src/Backend/modelle`, `src/Backend/analyse` | Daten abbilden und auswerten |
+| Schnittstelle | `src/Backend/schnittstelle` | Einzige Datenquelle der Oberfläche |
+| Oberfläche | `src/frontend` | Darstellung ohne Datenlogik |
+
+### Klassendiagramm
+
+```mermaid
+classDiagram
+    direction TB
+
+    Aktivitaet <|-- LandAktivitaet
+    Aktivitaet <|-- SchwimmAktivitaet
+    LandAktivitaet <|-- RadAktivitaet
+    LandAktivitaet <|-- LaufAktivitaet
+
+    Messpunkt <|-- LandMesspunkt
+    Messpunkt <|-- SchwimmMesspunkt
+    LandMesspunkt <|-- RadMesspunkt
+    LandMesspunkt <|-- LaufMesspunkt
+
+    Aktivitaet *-- "0..*" Messpunkt : messpunkte
+    LaufAktivitaet ..> Zwischenzeit : berechnet
+    SchwimmAktivitaet ..> Zwischenzeit : berechnet
+```
+
+- **Vererbung:** Aktivitäten und Messpunkte sind nach Sportart aufgebaut.
+- **Komposition:** Eine Aktivität enthält ihre Messpunkte.
+- **Properties:** Werte wie Pace oder Pausenanteil werden bei Bedarf berechnet statt gespeichert.
+
+### Entwurfsentscheidungen
+
+- **Streamlit:** Oberflächen und Diagramme lassen sich direkt in Python bauen, ohne eigenes HTML oder JavaScript.
+- **Strava API statt GPX-Dateien:** Aktivitäten müssen nicht einzeln von Hand hochgeladen werden.
+- **Vererbung:** Gemeinsame Werte liegen in der Basisklasse, sportartspezifische in den Unterklassen. Auch die Diagramme nutzen eine abstrakte Basisklasse.
+- **SOLID und KISS:** Jede Schicht hat eine klare Aufgabe. Wo eine einfache Funktion reicht, braucht es keine Klasse.
+
+## Tests und Codequalität
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Die Tests laufen zusätzlich über GitHub Actions. Code folgt PEP 8. Details: [Test-Dokumentation](tests/README.md).
 
 ## Projektstruktur
 <!-- STRUKTUR:START -->
@@ -54,6 +113,8 @@ Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
 │   └── launch.json
 ├── Docs/
 │   └── Sprints/
+│       ├── Pitch/
+│       │   └── Abschlusspraesentation_V1.pdf
 │       ├── Sprint01/
 │       │   ├── Protokoll Projektbesprechung 1.pdf
 │       │   ├── meetup15_10_26.md
@@ -64,8 +125,10 @@ Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
 │       ├── Sprint03/
 │       │   ├── Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf
 │       │   └── sprint-3.md
-│       └── Sprint04/
-│           └── sprint-4.md
+│       ├── Sprint04/
+│       │   └── sprint-4.md
+│       └── Sprint05/
+│           └── sprint-5.md
 ├── Readme_struktur/
 │   ├── Readme.md
 │   └── readme_struktur.py
@@ -177,16 +240,30 @@ Die App öffnet sich im Browser (Standard: `http://localhost:8501`)
 ```
 <!-- STRUKTUR:ENDE -->
 
-## Erstes Meetup
-- [Protokoll Projektbesprechung](<Docs/Sprints/Sprint01/Protokoll Projektbesprechung 1.pdf>)
-## Sprintdokumentation:
-- [Sprint 1](Docs/Sprints/Sprint01/sprint-1.md)
-- [Sprint 2](Docs/Sprints/Sprint02/sprint-2.md) 
-    - [Sprint 2 Präsentaiton](<Docs/Sprints/Sprint02/Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 2.pdf>)
-- [Sprint 3](Docs/Sprints/Sprint03/sprint-3.md)
-    - [Sprint 3 Präsentaiton](<Docs/Sprints/Sprint03/Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf>)
-- [Sprint 4](Docs/Sprints/Sprint04/sprint-4.md)
+## Handbuch
 
-## Hinweis zur Benutzung der API
-- [API Handbuch](REST_API.md)
+### Entwicklung
+| Dokument | Inhalt |
+|---|---|
+| [Frontend](src/frontend/README.md) | Aufbau und Start der Oberfläche |
+| [API-Anbindung](src/Backend/api/API-Anbindung.md) | Verbindung zur Datenquelle |
+| [REST-API](src/Backend/api/REST_API.md) | Server und Endpunkte |
+| [Schnittstelle](src/Backend/schnittstelle/Interface.md) | Übergabe zwischen Backend und Frontend |
+| [Anzeige-Helfer](src/Backend/helper/Anzeigehelper.md) | Hilfsfunktionen für die Darstellung |
+| [Testdaten](data/README.md) | Beispielaktivitäten |
+| [Tests](tests/README.md) | Testumfang und CI |
+| [README-Struktur](Readme_struktur/Readme.md) | Projektbaum automatisch aktualisieren |
 
+### Projektverlauf
+| Sprint | Dokumentation | Präsentation |
+|---|---|---|
+| Start | [Projektbesprechung](<Docs/Sprints/Sprint01/Protokoll Projektbesprechung 1.pdf>) | |
+| 1 | [Sprint 1](Docs/Sprints/Sprint01/sprint-1.md) | |
+| 2 | [Sprint 2](Docs/Sprints/Sprint02/sprint-2.md) | [Review](<Docs/Sprints/Sprint02/Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 2.pdf>) |
+| 3 | [Sprint 3](Docs/Sprints/Sprint03/sprint-3.md) | [Review](<Docs/Sprints/Sprint03/Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf>) |
+| 4 | [Sprint 4](Docs/Sprints/Sprint04/sprint-4.md) | |
+| 5 | [Sprint 5](Docs/Sprints/Sprint05/sprint-5.md) | |
+| Abschluss | | [Abschlusspräsentation](Docs/Sprints/Pitch/Abschlusspraesentation_V1.pdf) |
+
+## Lizenz
+Siehe [LICENSE](LICENSE).

@@ -1,3 +1,11 @@
+# =====================================================
+#   Autor:                 Phil
+#   Erstellungsdatum:      26.12.2026
+#   Zuletzt bearbeitet:    26.12.2026
+#   Beschreibung:          Darstellung der wichtigsten Information für das Projekt
+#   Datei:                 application.py
+# =====================================================
+
 class Application:
     """Information des Projekts -- Pflicht für alle Teams."""
     def __init__(self, name, version, description, developers,

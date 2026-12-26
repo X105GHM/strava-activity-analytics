@@ -1,5 +1,6 @@
-# Fußzeile der App – übernommen aus Spike/Phil/app.py (Phil)
-# Wurde mit Hilfe von Herrn Wilds Beispiel, sowie KI (Claude) erstellt.
+"""Fußzeile der App - übernommen aus Spike/Phil/app.py (Phil)
+Wurde mit Hilfe von Herrn Wilds Beispiel, sowie KI (Claude) erstellt."""
+
 import html
 
 import streamlit as st

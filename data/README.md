@@ -1,6 +1,4 @@
-## Struktur
+## Information
+Data ist ein Ordner aus 25 CSV-Datein mit ihren einzelnen Messpunkten und den jeweiligen Aktivitätsbeschreibungen.
 
-- **`src/backend/`** – Vorgesehener Bereich für die Backend-Implementierung und die zugehörigen Module.
-- **`data/`** – Vorgesehener Ablageort für Beispieldatensätze und die dazugehörige Dokumentation.
-
-Die bisherige Ordnerstruktur dient zunächst als Grundlage. Die genaue Aufteilung, Zuständigkeiten und weitere Strukturierung müssen noch im Team abgestimmt werden und können erst anschließend konkretisiert werden.
+Es handlet sich hierbei jedoch um ein veraltetes Datenmodell, weshalb diese nicht mehr genutzt werden.

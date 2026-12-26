@@ -15,18 +15,20 @@ Die App liest Strava-Aktivitäten über eine API ein, verarbeitet sie in einem o
 
 - Aktivitätenliste mit Detailansicht
 - Interaktive Diagramme
-- Berechnung von Leistungs- und Trainingsumfang
+- Berechnung von Leistungszonen und Trainingsumfang (derzeit nur im Backend)
 - Version, Team und Maintainer: [`src/application.py`](src/application.py), in der App als Fußzeile sichtbar
 
 ## Schnellstart
 
-Voraussetzungen: Git und Python 3.10 oder neuer.
+Voraussetzungen: Git und Python 3.12 oder neuer.
 
 ```bash
 git clone <repo-url>
 cd strava-activity-analytics
 python -m venv .venv
 ```
+
+**Zugangsdaten einrichten:** `Secrets/secrets.py` ist in der `.gitignore` und muss nach dem Klonen selbst angelegt werden. Siehe [API-Anbindung](src/Backend/api/API-Anbindung.md).
 
 Virtuelle Umgebung aktivieren:
 
@@ -39,10 +41,10 @@ Abhängigkeiten installieren und App starten:
 
 ```bash
 pip install -r requirements.txt
-python -m streamlit run app.py
+python -m streamlit run src/frontend/app.py
 ```
 
-Die App öffnet sich unter <http://localhost:8501>. Für den Zugriff auf die Daten siehe [API-Anbindung](src/Backend/api/API-Anbindung.md).
+Die App öffnet sich unter <http://localhost:8501>.
 
 ## Architektur
 
@@ -60,7 +62,7 @@ flowchart LR
 | Datenzugriff | `src/Backend/api`, `src/Backend/datenzugriff` | Daten laden |
 | Modell und Analyse | `src/Backend/modelle`, `src/Backend/analyse` | Daten abbilden und auswerten |
 | Schnittstelle | `src/Backend/schnittstelle` | Einzige Datenquelle der Oberfläche |
-| Oberfläche | `src/frontend` | Darstellung ohne Datenlogik |
+| Oberfläche | `src/frontend` | Darstellung und Benutzerinteraktion |
 
 ### Klassendiagramm
 
@@ -89,7 +91,7 @@ classDiagram
 
 ### Entwurfsentscheidungen
 
-- **Streamlit:** Oberflächen und Diagramme lassen sich direkt in Python bauen, ohne eigenes HTML oder JavaScript.
+- **Streamlit:** Oberfläche und Diagramme entstehen überwiegend direkt in Python. Nur der Footer nutzt eigenes HTML und CSS.
 - **Strava API statt GPX-Dateien:** Aktivitäten müssen nicht einzeln von Hand hochgeladen werden.
 - **Vererbung:** Gemeinsame Werte liegen in der Basisklasse, sportartspezifische in den Unterklassen. Auch die Diagramme nutzen eine abstrakte Basisklasse.
 - **SOLID und KISS:** Jede Schicht hat eine klare Aufgabe. Wo eine einfache Funktion reicht, braucht es keine Klasse.
@@ -101,9 +103,13 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Die Tests laufen zusätzlich über GitHub Actions. Code folgt PEP 8. Details: [Test-Dokumentation](tests/README.md).
+Die Tests laufen zusätzlich über GitHub Actions. Der Code orientiert sich an PEP 8. Details: [Test-Dokumentation](tests/README.md).
 
 ## Projektstruktur
+
+<details>
+<summary>Projektbaum anzeigen</summary>
+
 <!-- STRUKTUR:START -->
 ```text
 ├── .github/
@@ -114,7 +120,7 @@ Die Tests laufen zusätzlich über GitHub Actions. Code folgt PEP 8. Details: [T
 ├── Docs/
 │   └── Sprints/
 │       ├── Pitch/
-│       │   └── Abschlusspraesentation_V1.pdf
+│       │   └── Abschlusspraesentation_V2.pdf
 │       ├── Sprint01/
 │       │   ├── Protokoll Projektbesprechung 1.pdf
 │       │   ├── meetup15_10_26.md
@@ -240,6 +246,8 @@ Die Tests laufen zusätzlich über GitHub Actions. Code folgt PEP 8. Details: [T
 ```
 <!-- STRUKTUR:ENDE -->
 
+</details>
+
 ## Handbuch
 
 ### Entwicklung
@@ -263,7 +271,7 @@ Die Tests laufen zusätzlich über GitHub Actions. Code folgt PEP 8. Details: [T
 | 3 | [Sprint 3](Docs/Sprints/Sprint03/sprint-3.md) | [Review](<Docs/Sprints/Sprint03/Strava-Activity-Analytics-vom-Backlog-zum-nutzbaren-Prototyp Sprint Review 3.5.pdf>) |
 | 4 | [Sprint 4](Docs/Sprints/Sprint04/sprint-4.md) | |
 | 5 | [Sprint 5](Docs/Sprints/Sprint05/sprint-5.md) | |
-| Abschluss | | [Abschlusspräsentation](Docs/Sprints/Pitch/Abschlusspraesentation_V1.pdf) |
+| Abschluss | | [Abschlusspräsentation](Docs/Sprints/Pitch/Abschlusspraesentation_V2.pdf) |
 
 ## Lizenz
 Siehe [LICENSE](LICENSE).

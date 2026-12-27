@@ -60,13 +60,17 @@ Dennoch soll der Code auf die SOLID-Kriterien überprüft werden.
 ## Retro
 
 ### Was lief gut
-
+- Wir haben Probleme und Hürden in unserem Code für zukünftige Features erkannt. Dies führte zu einer schnellen und unkomplizierten Einigung, zunächst das Fundament zu verbessern, anstatt neue Features zu entwickeln. Dabei zeigte sich einmal mehr die gute Absprache und Kompromissfähigkeit in unserem Team.
+- Des Weiteren verlief die Weiterentwicklung von Streamlit-Komponenten und die Verbesserung bestehender Komponenten gut. Dadurch konnte beim Sprint-Meeting bereits eine teilweise funktionierende, komplette Version gezeigt werden, die sogar auf kausale Einflüsse wie neu entstandene Trainings reagieren kann.
 
 ### Was haben wir gelernt
-
-
+- Es ist zu bedenken, dass eine Änderung des Fundaments signifikante Auswirkungen auf die Arbeitsmaßnahmen haben kann. Dies kann dazu führen, dass die innerhalb eines Sprints geplanten Maßnahmen nicht mehr realisierbar sind.
+- Aufgrund der Entwicklung zusätzlicher Features und deren Implikationen kam es im Bereich der Schnittstelle zu Verzögerungen, die bei der Planung des Sprints nicht in diesem Ausmaß berücksichtigt wurden. Um das Projekt vor erheblichen Verzögerungen zu bewahren und eine zu hohe Abhängigkeit zu vermeiden, ist eine detaillierte Bewertung in Zukunft unerlässlich. Dabei ist darauf zu achten, dass keine kausalen Attribute entstehen, die das Vorhaben zum Stocken bringen könnten.
+- Backlog-Einträge stärker konkretisieren. Große Einträge (z. B. das Zusammenführen aller Komponenten der Streamlit-Benutzeroberfläche) zwar festhalten, aber nicht als Ziel für das Sprintende setzen.
 ### Was hat gefehlt
--
+- Ein frühzeitiger Überblick über Abhängigkeiten zwischen den Aufgaben und ihrem Individuellen Arbeitspensum z. B. zwischen Schnittstelle, Zonenberechnung und Darstellung in Streamlit.
+- Das einplanen von etwas mehr Zeit für Pull Requests, Reviews und das Zusammenführen vor Sprintende.
+- Ein kurzer Zwischenstand zur Sprintmitte, um Blockaden früher zu erkennen.
 ### Maßnahme
 - **Was:** Pull Request spätestens zur internen Deadline (z. B. Dienstagabend) erstellen, nicht erst nach der Fertigstellung aller Teile. Ein Task gilt erst als fertig, wenn der Pull Request gemergt ist. Reviews und Merge laufen spätestens am Mittwoch. 
 - **Wer:** Alle

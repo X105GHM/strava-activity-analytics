@@ -8,6 +8,9 @@ from typing import Any, Protocol, Sequence
 from ..schnittstelle.interface import daten
 
 
+# --- 0. Modulkonstanten ---
+STANDARD_HFMAX: float = 200.0
+
 
 # --- 1. Schlanke Schnittstellen (Interface Segregation) ---
 
@@ -48,18 +51,21 @@ class StandardZonenModell(ZonenModell):
     """
 
     def __init__(self, HFmaxExtern: int | float | None = None) -> None:
-        # Sichere Prüfung von HFmaxExtern (inkl. Ausschluss von True/False)
-        if (
-            isinstance(HFmaxExtern, (int, float))
-            and not isinstance(HFmaxExtern, bool)
-            and HFmaxExtern > 0
-        ):
-            self.HFmax = float(HFmaxExtern)
-            self.hfmax_ist_standard = False  
-        else:
-            self.HFmax = 200.0
-            self.hfmax_ist_standard = True   
 
+        if HFmaxExtern is None:
+            self.HFmax = STANDARD_HFMAX
+            self.hfmax_ist_standard = True
+        elif (
+            isinstance(HFmaxExtern, bool)
+            or not isinstance(HFmaxExtern, (int, float))
+            or HFmaxExtern <= 0
+        ):
+            raise ValueError(
+                f"HFmaxExtern muss eine positive Zahl oder None sein, erhalten: {HFmaxExtern!r}"
+            )
+        else:
+            self.HFmax = float(HFmaxExtern)
+            self.hfmax_ist_standard = False
 
         # Zonengrenzen berechnen
         self.Zone_1 = (self.HFmax * 0.50, self.HFmax * 0.60)
@@ -164,10 +170,10 @@ class HerzfrequenzAnalyse:
         Wertet alle Messpunkte der Aktivität zeitgewichtet über 'elapsed_seconds' aus.
 
         Zehn-Sekunden-Regel & Zeitmessung:   Dokumentation der 10-Sekunden-Regel ergänzt
-        - Ein Messpunktabstand bis einschließlich PAUSEN_GRENZE_SEKUNDEN (Standard: 10 s)
+- Ein Messpunktabstand bis einschließlich PAUSEN_GRENZE_SEKUNDEN (Standard: 10 s)
           wird regulär bewertet. Ein Abstand strikt größer als 10 s (delta_t > 10.0) gilt
           vollständig als Datenlücke – selbst wenn moving=True gesetzt ist.
-        - Gesamtzeit_Sekunden und Bewegungszeit_Sekunden werden unabhängig vom Modus
+- Gesamtzeit_Sekunden und Bewegungszeit_Sekunden werden unabhängig vom Modus
           'nur_bewegungszeit' berechnet. 'nur_bewegungszeit' steuert ausschließlich, ob
           Pausen/Datenlücken aus den Pulszonen herausgehalten werden und welche Zeit als
           100-%-Basis für die Prozentverteilung dient.
@@ -289,4 +295,3 @@ def analysiere_bpm_zonen(
         nur_bewegungszeit=nur_bewegungszeit,
     )
     return analyse.auswerten()
-
